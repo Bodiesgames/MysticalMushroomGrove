@@ -1,0 +1,3310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Grow magical mushrooms, unlock rare species, and build your enchanted garden!">
+  <title>🍄 Magical Mushroom Farm</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      -webkit-font-smoothing: antialiased;
+      touch-action: pan-y;
+    }
+    
+    #root {
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    button {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const { Sparkles, Moon, Droplets, Plus, Lock } = lucide;
+
+
+const MushroomSVG = ({ color, type, grown }) => {
+  const scale = grown ? 1 : 0.7;
+  
+  if (type === 'lumina') {
+    return (
+      <svg width="80" height="80" viewBox="0 0 80 80" style={{ transform: `scale(${scale})`, transition: 'transform 0.3s' }}>
+        <defs>
+          <radialGradient id={`glow-${type}`}>
+            <stop offset="0%" stopColor={color} stopOpacity="0.8"/>
+            <stop offset="100%" stopColor={color} stopOpacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="40" cy="40" r="30" fill={`url(#glow-${type})`} opacity="0.3"/>
+        <ellipse cx="40" cy="50" rx="18" ry="8" fill="#8b7355"/>
+        <path d="M 25 50 Q 25 25, 40 20 Q 55 25, 55 50" fill={color}/>
+        <circle cx="32" cy="38" r="3" fill="white" opacity="0.6"/>
+        <circle cx="45" cy="35" r="2.5" fill="white" opacity="0.6"/>
+        <circle cx="38" cy="42" r="2" fill="white" opacity="0.5"/>
+      </svg>
+    );
+  }
+  
+  if (type === 'moonshadow') {
+    return (
+      <svg width="80" height="80" viewBox="0 0 80 80" style={{ transform: `scale(${scale})`, transition: 'transform 0.3s' }}>
+        <defs>
+          <radialGradient id={`glow-${type}`}>
+            <stop offset="0%" stopColor={color} stopOpacity="0.8"/>
+            <stop offset="100%" stopColor={color} stopOpacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="40" cy="40" r="35" fill={`url(#glow-${type})`} opacity="0.2"/>
+        <ellipse cx="40" cy="52" rx="15" ry="6" fill="#6b5d4f"/>
+        <path d="M 28 52 L 30 30 Q 40 22, 50 30 L 52 52 Z" fill={color}/>
+        <path d="M 28 52 Q 40 48, 52 52" fill="#5a8ab8" opacity="0.4"/>
+        <circle cx="35" cy="38" r="1.5" fill="white" opacity="0.8"/>
+        <circle cx="42" cy="35" r="1.5" fill="white" opacity="0.8"/>
+        <circle cx="38" cy="42" r="1" fill="white" opacity="0.8"/>
+      </svg>
+    );
+  }
+  
+  if (type === 'crystalveil') {
+    return (
+      <svg width="80" height="80" viewBox="0 0 80 80" style={{ transform: `scale(${scale})`, transition: 'transform 0.3s' }}>
+        <defs>
+          <radialGradient id={`glow-${type}`}>
+            <stop offset="0%" stopColor={color} stopOpacity="0.9"/>
+            <stop offset="100%" stopColor={color} stopOpacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="40" cy="40" r="32" fill={`url(#glow-${type})`} opacity="0.25"/>
+        <ellipse cx="40" cy="54" rx="12" ry="5" fill="#4a5d4a"/>
+        <path d="M 30 54 L 32 32 L 40 26 L 48 32 L 50 54 Z" fill={color} opacity="0.9"/>
+        <path d="M 40 26 L 45 35 L 40 54" stroke="white" strokeWidth="1" opacity="0.3" fill="none"/>
+        <path d="M 40 26 L 35 35 L 40 54" stroke="white" strokeWidth="1" opacity="0.3" fill="none"/>
+        <polygon points="38,32 42,32 40,28" fill="white" opacity="0.6"/>
+      </svg>
+    );
+  }
+
+  if (type === 'dreamweaver') {
+    return (
+      <svg width="80" height="80" viewBox="0 0 80 80" style={{ transform: `scale(${scale})`, transition: 'transform 0.3s' }}>
+        <defs>
+          <radialGradient id={`glow-${type}`}>
+            <stop offset="0%" stopColor={color} stopOpacity="1"/>
+            <stop offset="100%" stopColor="#a78bfa" stopOpacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="40" cy="40" r="35" fill={`url(#glow-${type})`} opacity="0.3"/>
+        <ellipse cx="40" cy="52" rx="16" ry="7" fill="#9d7fa8"/>
+        <path d="M 27 52 Q 27 28, 40 22 Q 53 28, 53 52" fill={color}/>
+        <path d="M 32 42 Q 40 38, 48 42" stroke="white" strokeWidth="1.5" opacity="0.5" fill="none"/>
+        <circle cx="34" cy="36" r="2" fill="white" opacity="0.8"/>
+        <circle cx="46" cy="36" r="2" fill="white" opacity="0.8"/>
+        <circle cx="40" cy="32" r="1.5" fill="white" opacity="0.9"/>
+        <circle cx="37" cy="44" r="1" fill="white" opacity="0.6"/>
+        <circle cx="43" cy="44" r="1" fill="white" opacity="0.6"/>
+      </svg>
+    );
+  }
+
+  if (type === 'ember') {
+    return (
+      <svg width="80" height="80" viewBox="0 0 80 80" style={{ transform: `scale(${scale})`, transition: 'transform 0.3s' }}>
+        <defs>
+          <radialGradient id={`glow-${type}`}>
+            <stop offset="0%" stopColor="#ff6b6b" stopOpacity="1"/>
+            <stop offset="100%" stopColor="#ff9500" stopOpacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="40" cy="40" r="30" fill={`url(#glow-${type})`} opacity="0.4"/>
+        <ellipse cx="40" cy="52" rx="14" ry="6" fill="#5d3a2a"/>
+        <path d="M 29 52 Q 28 35, 35 28 Q 40 24, 45 28 Q 52 35, 51 52" fill={color}/>
+        <path d="M 35 40 Q 40 36, 45 40" stroke="#ffeb3b" strokeWidth="1" opacity="0.7" fill="none"/>
+        <circle cx="36" cy="38" r="1.5" fill="#ffeb3b" opacity="0.9"/>
+        <circle cx="44" cy="38" r="1.5" fill="#ffeb3b" opacity="0.9"/>
+      </svg>
+    );
+  }
+
+  if (type === 'frost') {
+    return (
+      <svg width="80" height="80" viewBox="0 0 80 80" style={{ transform: `scale(${scale})`, transition: 'transform 0.3s' }}>
+        <defs>
+          <radialGradient id={`glow-${type}`}>
+            <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0.9"/>
+            <stop offset="100%" stopColor="#bae6fd" stopOpacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="40" cy="40" r="32" fill={`url(#glow-${type})`} opacity="0.3"/>
+        <ellipse cx="40" cy="54" rx="13" ry="5" fill="#d0e7f0"/>
+        <path d="M 31 54 Q 30 38, 40 30 Q 50 38, 49 54" fill={color}/>
+        <path d="M 34 44 L 40 40 L 46 44" stroke="white" strokeWidth="1.5" opacity="0.6" fill="none"/>
+        <path d="M 37 48 L 40 46 L 43 48" stroke="white" strokeWidth="1" opacity="0.5" fill="none"/>
+        <circle cx="38" cy="38" r="1.5" fill="white"/>
+        <circle cx="42" cy="38" r="1.5" fill="white"/>
+      </svg>
+    );
+  }
+
+  if (type === 'shadow') {
+    return (
+      <svg width="80" height="80" viewBox="0 0 80 80" style={{ transform: `scale(${scale})`, transition: 'transform 0.3s' }}>
+        <defs>
+          <radialGradient id={`glow-${type}`}>
+            <stop offset="0%" stopColor="#4c1d95" stopOpacity="0.9"/>
+            <stop offset="100%" stopColor="#1e1b4b" stopOpacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="40" cy="40" r="35" fill={`url(#glow-${type})`} opacity="0.5"/>
+        <ellipse cx="40" cy="54" rx="17" ry="6" fill="#2d1f3d"/>
+        <path d="M 26 54 Q 25 30, 40 24 Q 55 30, 54 54" fill={color}/>
+        <path d="M 30 44 Q 40 40, 50 44" stroke="#7c3aed" strokeWidth="1" opacity="0.4" fill="none"/>
+        <circle cx="35" cy="38" r="2" fill="#7c3aed" opacity="0.7"/>
+        <circle cx="45" cy="38" r="2" fill="#7c3aed" opacity="0.7"/>
+      </svg>
+    );
+  }
+
+  if (type === 'celestial') {
+    return (
+      <svg width="80" height="80" viewBox="0 0 80 80" style={{ transform: `scale(${scale})`, transition: 'transform 0.3s' }}>
+        <defs>
+          <radialGradient id={`glow-${type}`}>
+            <stop offset="0%" stopColor="#fbbf24" stopOpacity="1"/>
+            <stop offset="100%" stopColor="#fcd34d" stopOpacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="40" cy="40" r="38" fill={`url(#glow-${type})`} opacity="0.3"/>
+        <ellipse cx="40" cy="53" rx="18" ry="7" fill="#d4af37"/>
+        <path d="M 25 53 Q 24 26, 40 20 Q 56 26, 55 53" fill={color}/>
+        <circle cx="33" cy="36" r="2.5" fill="white" opacity="0.9"/>
+        <circle cx="47" cy="36" r="2.5" fill="white" opacity="0.9"/>
+        <circle cx="40" cy="30" r="2" fill="white" opacity="1"/>
+        <path d="M 32 44 Q 40 40, 48 44" stroke="white" strokeWidth="1.5" opacity="0.7" fill="none"/>
+      </svg>
+    );
+  }
+
+  if (type === 'void') {
+    return (
+      <svg width="80" height="80" viewBox="0 0 80 80" style={{ transform: `scale(${scale})`, transition: 'transform 0.3s' }}>
+        <defs>
+          <radialGradient id={`glow-${type}`}>
+            <stop offset="0%" stopColor="#000000" stopOpacity="1"/>
+            <stop offset="100%" stopColor="#4c1d95" stopOpacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="40" cy="40" r="36" fill={`url(#glow-${type})`} opacity="0.6"/>
+        <ellipse cx="40" cy="52" rx="19" ry="8" fill="#1a1625"/>
+        <path d="M 24 52 Q 23 24, 40 18 Q 57 24, 56 52" fill={color}/>
+        <circle cx="34" cy="36" r="3" fill="#a855f7" opacity="0.8"/>
+        <circle cx="46" cy="36" r="3" fill="#a855f7" opacity="0.8"/>
+        <path d="M 30 46 Q 40 42, 50 46" stroke="#6b21a8" strokeWidth="2" opacity="0.5" fill="none"/>
+      </svg>
+    );
+  }
+
+  // Default simple mushroom
+  return (
+    <svg width="80" height="80" viewBox="0 0 80 80" style={{ transform: `scale(${scale})`, transition: 'transform 0.3s' }}>
+      <ellipse cx="40" cy="52" rx="15" ry="6" fill="#8b7355"/>
+      <path d="M 28 52 Q 28 30, 40 24 Q 52 30, 52 52" fill={color}/>
+      <circle cx="35" cy="38" r="2" fill="white" opacity="0.5"/>
+      <circle cx="44" cy="36" r="2" fill="white" opacity="0.5"/>
+    </svg>
+  );
+};
+
+const MUSHROOM_TYPES = [
+  {
+    id: 'lumina',
+    name: 'Lumina Cap',
+    type: 'lumina',
+    color: '#a78bfa',
+    growTime: 4500, // 10% faster
+    magic: 8,
+    cost: 0,
+    description: 'Glows with ethereal light',
+    rarity: 'common'
+  },
+  {
+    id: 'sunburst',
+    name: 'Sunburst Spore',
+    type: 'ember',
+    color: '#facc15',
+    growTime: 5400, // 10% faster
+    magic: 10,
+    cost: 15,
+    description: 'Radiates warm sunlight',
+    rarity: 'common'
+  },
+  {
+    id: 'dewdrop',
+    name: 'Dewdrop Bell',
+    type: 'frost',
+    color: '#67e8f9',
+    growTime: 5850, // 10% faster
+    magic: 11,
+    cost: 20,
+    description: 'Glistens with morning dew',
+    rarity: 'common'
+  },
+  {
+    id: 'petal',
+    name: 'Petal Dance',
+    type: 'dreamweaver',
+    color: '#fda4af',
+    growTime: 6120, // 10% faster
+    magic: 11,
+    cost: 22,
+    description: 'Petals dance in the breeze',
+    rarity: 'common'
+  },
+  {
+    id: 'moonshadow',
+    name: 'Moonshadow',
+    type: 'moonshadow',
+    color: '#60a5fa',
+    growTime: 6300, // 10% faster
+    magic: 12,
+    cost: 25,
+    description: 'Blooms only under starlight',
+    rarity: 'common'
+  },
+  {
+    id: 'mossy',
+    name: 'Mossy Cap',
+    type: 'crystalveil',
+    color: '#86efac',
+    growTime: 6480, // 10% faster
+    magic: 12,
+    cost: 28,
+    description: 'Covered in soft green moss',
+    rarity: 'common'
+  },
+  {
+    id: 'twilight',
+    name: 'Twilight Wisp',
+    type: 'shadow',
+    color: '#c084fc',
+    growTime: 6750, // 10% faster
+    magic: 13,
+    cost: 30,
+    description: 'Thrives at dusk and dawn',
+    rarity: 'common'
+  },
+  {
+    id: 'ember',
+    name: 'Ember Shroom',
+    type: 'ember',
+    color: '#ff6b6b',
+    growTime: 8100, // 10% faster
+    magic: 18,
+    cost: 50,
+    description: 'Burns with inner warmth',
+    rarity: 'uncommon'
+  },
+  {
+    id: 'azure',
+    name: 'Azure Cap',
+    type: 'moonshadow',
+    color: '#3b82f6',
+    growTime: 9000,
+    magic: 20,
+    cost: 75,
+    description: 'Blue as the clearest sky',
+    rarity: 'uncommon'
+  },
+  {
+    id: 'frost',
+    name: 'Frost Bloom',
+    type: 'frost',
+    color: '#7dd3fc',
+    growTime: 9900, // 10% faster
+    magic: 25,
+    cost: 100,
+    description: 'Crystallizes the morning dew',
+    rarity: 'uncommon'
+  },
+  {
+    id: 'honey',
+    name: 'Honey Bell',
+    type: 'ember',
+    color: '#fbbf24',
+    growTime: 10800, // 10% faster
+    magic: 28,
+    cost: 150,
+    description: 'Sweet as golden nectar',
+    rarity: 'uncommon'
+  },
+  {
+    id: 'amethyst',
+    name: 'Amethyst Crown',
+    type: 'crystalveil',
+    color: '#a855f7',
+    growTime: 11700,
+    magic: 32,
+    cost: 175,
+    description: 'Purple crystals gleam within',
+    rarity: 'uncommon'
+  },
+  {
+    id: 'crystalveil',
+    name: 'Crystal Veil',
+    type: 'crystalveil',
+    color: '#34d399',
+    growTime: 12600, // 10% faster
+    magic: 35,
+    cost: 200,
+    description: 'Shimmers with crystalline energy',
+    rarity: 'rare'
+  },
+  {
+    id: 'silver',
+    name: 'Silver Spore',
+    type: 'moonshadow',
+    color: '#cbd5e1',
+    growTime: 14400,
+    magic: 42,
+    cost: 275,
+    description: 'Shines like moonlight on water',
+    rarity: 'rare'
+  },
+  {
+    id: 'shadow',
+    name: 'Shadow Wisp',
+    type: 'shadow',
+    color: '#4c1d95',
+    growTime: 15300, // 10% faster
+    magic: 50,
+    cost: 350,
+    description: 'Dwells in perpetual twilight',
+    rarity: 'rare'
+  },
+  {
+    id: 'coral',
+    name: 'Coral Crown',
+    type: 'frost',
+    color: '#fb7185',
+    growTime: 16200, // 10% faster
+    magic: 55,
+    cost: 400,
+    description: 'Blooms like ocean treasures',
+    rarity: 'rare'
+  },
+  {
+    id: 'jade',
+    name: 'Jade Blossom',
+    type: 'crystalveil',
+    color: '#22c55e',
+    growTime: 17100,
+    magic: 62,
+    cost: 450,
+    description: 'Green as precious jade stone',
+    rarity: 'rare'
+  },
+  {
+    id: 'dreamweaver',
+    name: 'Dreamweaver',
+    type: 'dreamweaver',
+    color: '#f472b6',
+    growTime: 18000, // 10% faster
+    magic: 70,
+    cost: 500,
+    description: 'Whispers ancient secrets',
+    rarity: 'epic'
+  },
+  {
+    id: 'celestial',
+    name: 'Celestial Crown',
+    type: 'celestial',
+    color: '#fbbf24',
+    growTime: 22500, // 10% faster
+    magic: 100,
+    cost: 750,
+    description: 'Blessed by the stars above',
+    rarity: 'epic'
+  },
+  {
+    id: 'phoenix',
+    name: 'Phoenix Flame',
+    type: 'ember',
+    color: '#ff4500',
+    growTime: 25200, // 10% faster
+    magic: 120,
+    cost: 900,
+    description: 'Rises from mystical flames',
+    rarity: 'epic'
+  },
+  {
+    id: 'void',
+    name: 'Void Blossom',
+    type: 'void',
+    color: '#0f0f1e',
+    growTime: 27000, // 10% faster
+    magic: 150,
+    cost: 1200,
+    description: 'Harvested from the abyss itself',
+    rarity: 'legendary'
+  },
+  {
+    id: 'galaxy',
+    name: 'Galaxy Spore',
+    type: 'celestial',
+    color: '#8b5cf6',
+    growTime: 31500, // 10% faster
+    magic: 200,
+    cost: 1500,
+    description: 'Contains the cosmos within',
+    rarity: 'legendary'
+  },
+  {
+    id: 'eternal',
+    name: 'Eternal Bloom',
+    type: 'celestial',
+    color: '#ffd700',
+    growTime: 36000, // 10% faster
+    magic: 300,
+    cost: 2500,
+    description: 'Transcends time itself',
+    rarity: 'mythic'
+  },
+  {
+    id: 'primordial',
+    name: 'Primordial Spore',
+    type: 'void',
+    color: '#ff00ff',
+    growTime: 40500, // 10% faster
+    magic: 400,
+    cost: 3500,
+    description: 'Born from the beginning of all things',
+    rarity: 'mythic'
+  }
+];
+
+const EVENT_MUSHROOMS = {
+  moonlight: {
+    id: 'event_moonlight',
+    name: 'Moonlight Gift',
+    type: 'moonshadow',
+    color: '#60a5fa',
+    growTime: 3000,
+    magic: 40,
+    description: 'A gift from the moon',
+    rarity: 'event'
+  },
+  stardust: {
+    id: 'event_stardust',
+    name: 'Stardust Gift',
+    type: 'celestial',
+    color: '#fbbf24',
+    growTime: 3000,
+    magic: 40,
+    description: 'Blessed by stardust',
+    rarity: 'event'
+  },
+  aurora: {
+    id: 'event_aurora',
+    name: 'Aurora Gift',
+    type: 'dreamweaver',
+    color: '#a78bfa',
+    growTime: 3000,
+    magic: 40,
+    description: 'Born from auroras',
+    rarity: 'event'
+  },
+  fairy: {
+    id: 'event_fairy',
+    name: 'Fairy Gift',
+    type: 'dreamweaver',
+    color: '#f472b6',
+    growTime: 3000,
+    magic: 40,
+    description: 'A fairy blessing',
+    rarity: 'event'
+  },
+  celestial: {
+    id: 'event_celestial',
+    name: 'Celestial Gift',
+    type: 'celestial',
+    color: '#34d399',
+    growTime: 3000,
+    magic: 40,
+    description: 'Divine convergence',
+    rarity: 'event'
+  }
+};
+
+const PLOT_COSTS = [0, 0, 0, 0, 50, 100, 200, 350, 500, 700, 1000, 1500, 2000, 3000, 5000, 7500];
+
+export default function MagicalMushroomFarm() {
+  const [plots, setPlots] = useState(Array(4).fill(null));
+  const [magicEssence, setMagicEssence] = useState(0);
+  const [mushroomMoney, setMushroomMoney] = useState(0);
+  const [unlockedTypes, setUnlockedTypes] = useState(['lumina']);
+  const [harvested, setHarvested] = useState({});
+  const [particles, setParticles] = useState([]);
+  const [totalPlots, setTotalPlots] = useState(4);
+  const [activeEvent, setActiveEvent] = useState(null);
+  const [eventParticles, setEventParticles] = useState([]);
+  const [eventTimeRemaining, setEventTimeRemaining] = useState(0);
+  const [hasAutoFarmer, setHasAutoFarmer] = useState(false);
+  const [currentTime, setCurrentTime] = useState(Date.now());
+  const [dewdrops, setDewdrops] = useState(0);
+  const [boostedTypes, setBoostedTypes] = useState({});
+  const [cuteCreature, setCuteCreature] = useState(null);
+  const [hasShovel, setHasShovel] = useState(false);
+  const [plantVersions, setPlantVersions] = useState({});
+  const [mushroomFact, setMushroomFact] = useState(null);
+  const [coins, setCoins] = useState(0);
+  const [decorItems, setDecorItems] = useState([]);
+  const [fairy, setFairy] = useState(null);
+  const [fairyDustedPlots, setFairyDustedPlots] = useState({});
+  const [ambientParticles, setAmbientParticles] = useState([]);
+
+  const AUTO_FARMER_COST = 700;
+  const SHOVEL_COST = 1000;
+  const DEWDROP_CHANCE = 0.03; // 3%
+
+  const SHOP_ITEMS = [
+    {
+      id: 'fairy_lights',
+      name: 'Fairy Lights',
+      emoji: '✨',
+      cost: 50,
+      effect: 'speed',
+      value: 0.1, // 10% faster growth
+      description: 'Magical lights speed up growth by 10%'
+    },
+    {
+      id: 'golden_statue',
+      name: 'Golden Statue',
+      emoji: '🗿',
+      cost: 100,
+      effect: 'money',
+      value: 1.2, // 20% more money
+      description: 'Increases mushroom money by 20%'
+    },
+    {
+      id: 'crystal_fountain',
+      name: 'Crystal Fountain',
+      emoji: '⛲',
+      cost: 150,
+      effect: 'essence',
+      value: 1.25, // 25% more essence
+      description: 'Increases magic essence by 25%'
+    },
+    {
+      id: 'ancient_totem',
+      name: 'Ancient Totem',
+      emoji: '🗿',
+      cost: 80,
+      effect: 'speed',
+      value: 0.15, // 15% faster growth
+      description: 'Ancient power speeds growth by 15%'
+    },
+    {
+      id: 'lucky_clover',
+      name: 'Lucky Clover',
+      emoji: '🍀',
+      cost: 60,
+      effect: 'money',
+      value: 1.15, // 15% more money
+      description: 'Lucky charm gives 15% more coins'
+    },
+    {
+      id: 'moonstone',
+      name: 'Moonstone',
+      emoji: '🌙',
+      cost: 120,
+      effect: 'essence',
+      value: 1.3, // 30% more essence
+      description: 'Moonstone boosts essence by 30%'
+    },
+    {
+      id: 'rainbow_prism',
+      name: 'Rainbow Prism',
+      emoji: '🌈',
+      cost: 200,
+      effect: 'all',
+      value: 1.1, // 10% to everything
+      description: 'Boosts everything by 10%!'
+    },
+    {
+      id: 'magic_bell',
+      name: 'Magic Bell',
+      emoji: '🔔',
+      cost: 75,
+      effect: 'speed',
+      value: 0.12, // 12% faster
+      description: 'Chimes speed up growth by 12%'
+    },
+    {
+      id: 'fairy_home',
+      name: 'Fairy Home',
+      emoji: '🏠',
+      cost: 300,
+      effect: 'fairy',
+      value: 0.05, // 5% chance to spawn fairy
+      description: 'Attracts fairies who sprinkle magic dust!'
+    }
+  ];
+
+  const MUSHROOM_FACTS = [
+    "🍄 Mushrooms are more closely related to humans than to plants!",
+    "🍄 The largest living organism on Earth is a honey fungus in Oregon, covering 2,385 acres!",
+    "🍄 Mushrooms can help clean up oil spills and toxic waste!",
+    "🍄 Some mushrooms glow in the dark - they're called bioluminescent mushrooms!",
+    "🍄 There are over 10,000 known species of mushrooms, and possibly many more undiscovered!",
+    "🍄 Mushrooms are 90% water, just like the human body!",
+    "🍄 Ancient Egyptians believed mushrooms were the plant of immortality!",
+    "🍄 The spores from a single mushroom can travel over 100 miles!",
+    "🍄 Some mushrooms can break down plastic and help clean the environment!",
+    "🍄 Mushrooms have their own immune system and can produce vitamin D when exposed to sunlight!",
+    "🍄 The study of mushrooms is called mycology!",
+    "🍄 Mushrooms can communicate with each other through underground networks!",
+    "🍄 Some mushrooms have been used in traditional medicine for thousands of years!",
+    "🍄 Mushrooms can grow incredibly fast - some can appear overnight!",
+    "🍄 There are mushrooms that smell like maple syrup, garlic, and even anise!"
+  ];
+
+  const CREATURES = [
+    { type: 'frog', emoji: '🐸', name: 'Tiny Frog' },
+    { type: 'cat', emoji: '🐱', name: 'Garden Cat' },
+    { type: 'butterfly', emoji: '🦋', name: 'Mystic Butterfly' },
+    { type: 'snail', emoji: '🐌', name: 'Peaceful Snail' }
+  ];
+
+  const MAGICAL_EVENTS = [
+    {
+      id: 'moonlight',
+      name: 'Moonlight Blessing',
+      description: 'Growing speeds doubled!',
+      icon: '🌙',
+      color: '#60a5fa',
+      effect: 'speed',
+      duration: 60000
+    },
+    {
+      id: 'stardust',
+      name: 'Stardust Shower',
+      description: 'Next harvest gives 2x money!',
+      icon: '⭐',
+      color: '#fbbf24',
+      effect: 'money',
+      duration: 60000
+    },
+    {
+      id: 'aurora',
+      name: 'Mystic Aurora',
+      description: 'Next harvest gives 2x essence!',
+      icon: '🌈',
+      color: '#a78bfa',
+      effect: 'essence',
+      duration: 60000
+    },
+    {
+      id: 'fairy',
+      name: 'Fairy Circle',
+      description: 'All mushrooms grow faster!',
+      icon: '🧚',
+      color: '#f472b6',
+      effect: 'speed',
+      duration: 60000
+    },
+    {
+      id: 'celestial',
+      name: 'Celestial Convergence',
+      description: 'Double rewards for everything!',
+      icon: '✨',
+      color: '#34d399',
+      effect: 'double',
+      duration: 60000
+    }
+  ];
+
+  const getMoneyForRarity = (rarity) => {
+    switch(rarity) {
+      case 'common': return 5;
+      case 'uncommon': return 10;
+      case 'rare': return 20;
+      case 'epic': return 35;
+      case 'legendary': return 50;
+      case 'mythic': return 75;
+      case 'event': return 30;
+      default: return 5;
+    }
+  };
+
+  useEffect(() => {
+    const speedMultiplier = (activeEvent?.effect === 'speed' || activeEvent?.effect === 'double') ? 2 : 1;
+    
+    const interval = setInterval(() => {
+      setCurrentTime(Date.now()); // Update current time to refresh timers
+      
+      setPlots(prev => {
+        const newPlots = [...prev];
+        let shouldUpdate = false;
+        
+        prev.forEach((plot, index) => {
+          if (!plot || plot.stage === 'grown') return;
+          
+          const elapsed = Date.now() - plot.plantedAt;
+          
+          // Apply dewdrop and decor speed bonuses
+          const mushroomSpeedMult = getSpeedMultiplier(plot.type.id);
+          const totalSpeedMultiplier = speedMultiplier * mushroomSpeedMult;
+          
+          const effectiveGrowTime = plot.type.growTime / totalSpeedMultiplier;
+          const progress = Math.min(elapsed / effectiveGrowTime, 1);
+          
+          if (progress >= 1 && plot.stage !== 'grown') {
+            // Mushroom just became ready
+            if (hasAutoFarmer) {
+              // Auto-harvest immediately
+              const dewdropMultiplier = getMultiplier(plot.type.id);
+              const decorMoneyMult = getMoneyMultiplier();
+              const decorEssenceMult = getEssenceMultiplier();
+              
+              // Apply fairy dust bonus if present
+              const fairyDust = fairyDustedPlots[index];
+              const fairyMoneyMult = (fairyDust && fairyDust.type === 'money') ? fairyDust.multiplier : 1;
+              const fairyEssenceMult = (fairyDust && fairyDust.type === 'essence') ? fairyDust.multiplier : 1;
+              
+              const baseMoney = getMoneyForRarity(plot.type.rarity) * dewdropMultiplier * decorMoneyMult * fairyMoneyMult;
+              const baseEssence = plot.type.magic * dewdropMultiplier * decorEssenceMult * fairyEssenceMult;
+              
+              let moneyMultiplier = 1;
+              let essenceMultiplier = 1;
+              
+              if (activeEvent) {
+                if (activeEvent.effect === 'money' || activeEvent.effect === 'double') {
+                  moneyMultiplier = 2;
+                }
+                if (activeEvent.effect === 'essence' || activeEvent.effect === 'double') {
+                  essenceMultiplier = 2;
+                }
+              }
+
+              const earnedMoney = baseMoney * moneyMultiplier;
+              const earnedEssence = baseEssence * essenceMultiplier;
+
+              // 3% chance to drop a dewdrop
+              const dewdropDrop = Math.random() < DEWDROP_CHANCE;
+              if (dewdropDrop) {
+                setDewdrops(d => d + 1);
+              }
+
+              // Always get 2 coins per harvest (affected by dewdrop)
+              const coinAmount = 2 * dewdropMultiplier;
+              setCoins(c => c + coinAmount);
+
+              setMagicEssence(e => e + earnedEssence);
+              setMushroomMoney(m => m + earnedMoney);
+              
+              setHarvested(h => ({
+                ...h,
+                [plot.type.id]: (h[plot.type.id] || 0) + 1
+              }));
+
+              // Create harvest particles
+              const plotsPerRow = Math.ceil(Math.sqrt(prev.length));
+              const col = index % plotsPerRow;
+              const row = Math.floor(index / plotsPerRow);
+              const particleCount = dewdropDrop ? 20 : 15;
+              const newParticles = Array.from({ length: particleCount }, (_, i) => ({
+                id: Date.now() + i + index * 1000,
+                x: (col / plotsPerRow) * 100 + (50 / plotsPerRow),
+                y: (row / Math.ceil(prev.length / plotsPerRow)) * 100 + (50 / Math.ceil(prev.length / plotsPerRow)),
+                color: plot.type.color,
+                isMoney: i % 5 === 0,
+                isEssence: i % 5 === 1,
+                isDewdrop: dewdropDrop && i % 5 === 2,
+                isCoin: i % 5 === 3 || i % 5 === 4
+              }));
+              setParticles(p => [...p, ...newParticles]);
+              setTimeout(() => {
+                setParticles(p => p.filter(particle => !newParticles.find(np => np.id === particle.id)));
+              }, 1500);
+
+              // Clear the plot
+              newPlots[index] = null;
+              shouldUpdate = true;
+              
+              // Clear fairy dust from this plot
+              if (fairyDustedPlots[index]) {
+                setFairyDustedPlots(prev => {
+                  const newDusted = { ...prev };
+                  delete newDusted[index];
+                  return newDusted;
+                });
+              }
+            } else {
+              // Mark as grown for manual harvest
+              newPlots[index] = { ...plot, stage: 'grown' };
+              shouldUpdate = true;
+            }
+          } else if (progress < 1) {
+            newPlots[index] = { ...plot, progress };
+            shouldUpdate = true;
+          }
+        });
+        
+        return shouldUpdate ? newPlots : prev;
+      });
+    }, 100);
+
+    return () => clearInterval(interval);
+  }, [activeEvent, hasAutoFarmer]);
+
+  // Remove the old separate auto-harvest effect since it's now handled above
+
+  // Random magical event system with 10% chance
+  useEffect(() => {
+    const attemptEvent = () => {
+      // 10% chance to trigger an event
+      if (Math.random() < 0.1) {
+        const randomEvent = MAGICAL_EVENTS[Math.floor(Math.random() * MAGICAL_EVENTS.length)];
+        setActiveEvent(randomEvent);
+        setEventTimeRemaining(randomEvent.duration);
+        
+        // Create event particles
+        const newEventParticles = Array.from({ length: 30 }, (_, i) => ({
+          id: Date.now() + i,
+          x: Math.random() * 100,
+          y: Math.random() * 100,
+          color: randomEvent.color,
+          delay: i * 0.05
+        }));
+        setEventParticles(newEventParticles);
+        
+        setTimeout(() => {
+          setActiveEvent(null);
+          setEventParticles([]);
+          setEventTimeRemaining(0);
+          // Schedule next event check after this event ends
+          scheduleNextAttempt();
+        }, randomEvent.duration);
+      } else {
+        // If no event triggered, schedule the next attempt
+        scheduleNextAttempt();
+      }
+    };
+
+    const scheduleNextAttempt = () => {
+      // Check for events every 20-45 seconds
+      const delay = 20000 + Math.random() * 25000;
+      setTimeout(attemptEvent, delay);
+    };
+
+    // Start the first attempt
+    scheduleNextAttempt();
+  }, []);
+
+  // Update event timer
+  useEffect(() => {
+    if (!activeEvent) return;
+
+    const interval = setInterval(() => {
+      setEventTimeRemaining(prev => Math.max(0, prev - 100));
+    }, 100);
+
+    return () => clearInterval(interval);
+  }, [activeEvent]);
+
+  // Cute creature pass-by system
+  useEffect(() => {
+    const spawnCreature = () => {
+      const randomCreature = CREATURES[Math.floor(Math.random() * CREATURES.length)];
+      setCuteCreature(randomCreature);
+      
+      // Remove creature after 8 seconds (animation duration)
+      setTimeout(() => {
+        setCuteCreature(null);
+        // Schedule next creature after it finishes
+        scheduleNextCreature();
+      }, 8000);
+    };
+
+    const scheduleNextCreature = () => {
+      // Spawn a creature every 2-4 minutes
+      const delay = 120000 + Math.random() * 120000; // 2-4 minutes
+      setTimeout(spawnCreature, delay);
+    };
+
+    // Start the first creature
+    scheduleNextCreature();
+  }, []);
+
+  // Auto-harvest permanent plants every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      plots.forEach((plot, index) => {
+        if (plot && plot.isPermanent && plot.stage === 'grown') {
+          const timeSinceLastHarvest = Date.now() - plot.lastHarvest;
+          if (timeSinceLastHarvest >= 5000) {
+            // Harvest rewards
+            const dewdropMultiplier = getMultiplier(plot.type.id);
+            const baseMoney = getMoneyForRarity(plot.type.rarity) * dewdropMultiplier;
+            const baseEssence = plot.type.magic * dewdropMultiplier;
+            
+            let moneyMultiplier = 1;
+            let essenceMultiplier = 1;
+            
+            if (activeEvent) {
+              if (activeEvent.effect === 'money' || activeEvent.effect === 'double') {
+                moneyMultiplier = 2;
+              }
+              if (activeEvent.effect === 'essence' || activeEvent.effect === 'double') {
+                essenceMultiplier = 2;
+              }
+            }
+
+            const earnedMoney = baseMoney * moneyMultiplier;
+            const earnedEssence = baseEssence * essenceMultiplier;
+
+            // Always get 2 coins per harvest (affected by dewdrop)
+            const coinAmount = 2 * dewdropMultiplier;
+            setCoins(c => c + coinAmount);
+
+            setMagicEssence(e => e + earnedEssence);
+            setMushroomMoney(m => m + earnedMoney);
+            
+            // Update last harvest time
+            setPlots(prev => {
+              const newPlots = [...prev];
+              if (newPlots[index] && newPlots[index].isPermanent) {
+                newPlots[index] = { ...newPlots[index], lastHarvest: Date.now() };
+              }
+              return newPlots;
+            });
+
+            // Create harvest particles
+            const plotsPerRow = Math.ceil(Math.sqrt(plots.length));
+            const col = index % plotsPerRow;
+            const row = Math.floor(index / plotsPerRow);
+            const newParticles = Array.from({ length: 10 }, (_, i) => ({
+              id: Date.now() + i + index * 1000,
+              x: (col / plotsPerRow) * 100 + (50 / plotsPerRow),
+              y: (row / Math.ceil(plots.length / plotsPerRow)) * 100 + (50 / Math.ceil(plots.length / plotsPerRow)),
+              color: plot.type.color,
+              isMoney: i % 3 === 0,
+              isEssence: i % 3 === 1
+            }));
+            setParticles(p => [...p, ...newParticles]);
+            setTimeout(() => {
+              setParticles(p => p.filter(particle => !newParticles.find(np => np.id === particle.id)));
+            }, 1500);
+          }
+        }
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [plots, activeEvent]);
+
+  // Mushroom facts every 5 minutes
+  useEffect(() => {
+    const showFact = () => {
+      const randomFact = MUSHROOM_FACTS[Math.floor(Math.random() * MUSHROOM_FACTS.length)];
+      setMushroomFact(randomFact);
+      
+      // Hide fact after 10 seconds
+      setTimeout(() => {
+        setMushroomFact(null);
+      }, 10000);
+    };
+
+    // Show first fact after 5 minutes, then every 5 minutes
+    const interval = setInterval(showFact, 300000); // 5 minutes
+    
+    return () => clearInterval(interval);
+  }, []);
+
+  // Fairy spawning system (if fairy home is owned)
+  useEffect(() => {
+    const hasFairyHome = decorItems.includes('fairy_home');
+    if (!hasFairyHome) return;
+
+    const attemptFairySpawn = () => {
+      // 5% chance to spawn a fairy
+      if (Math.random() < 0.05) {
+        // Find a random plot with a mushroom
+        const mushroomPlots = plots.map((plot, index) => ({ plot, index })).filter(p => p.plot !== null);
+        if (mushroomPlots.length === 0) return;
+        
+        const randomPlot = mushroomPlots[Math.floor(Math.random() * mushroomPlots.length)];
+        
+        // Spawn fairy
+        setFairy({
+          targetPlot: randomPlot.index,
+          x: -100,
+          y: 50
+        });
+        
+        // Fairy travels to plot and applies dust after 3 seconds
+        setTimeout(() => {
+          const bonusType = Math.random() < 0.5 ? 'money' : 'essence';
+          setFairyDustedPlots(prev => ({
+            ...prev,
+            [randomPlot.index]: {
+              type: bonusType,
+              multiplier: 1.5, // 50% bonus
+              appliedAt: Date.now()
+            }
+          }));
+          
+          // Remove fairy after dusting
+          setTimeout(() => {
+            setFairy(null);
+          }, 1000);
+        }, 3000);
+      }
+    };
+
+    // Check every 30 seconds
+    const interval = setInterval(attemptFairySpawn, 30000);
+    
+    return () => clearInterval(interval);
+  }, [decorItems, plots]);
+
+  // Ambient floating particles
+  useEffect(() => {
+    // Create initial ambient particles
+    const createAmbientParticles = () => {
+      const particles = Array.from({ length: 20 }, (_, i) => ({
+        id: `ambient-${i}`,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        size: Math.random() * 4 + 2,
+        duration: Math.random() * 10 + 10,
+        delay: Math.random() * 5,
+        type: Math.random() < 0.5 ? 'sparkle' : 'glow'
+      }));
+      setAmbientParticles(particles);
+    };
+
+    createAmbientParticles();
+    const interval = setInterval(createAmbientParticles, 20000);
+    
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    // Expand plots array when totalPlots increases
+    if (plots.length < totalPlots) {
+      setPlots(prev => [...prev, ...Array(totalPlots - prev.length).fill(null)]);
+    }
+  }, [totalPlots, plots.length]);
+
+  const unlockMushroom = (mushroomType) => {
+    if (mushroomMoney >= mushroomType.cost && !unlockedTypes.includes(mushroomType.id)) {
+      // Check if previous mushroom is unlocked (sequential unlock)
+      const currentIndex = MUSHROOM_TYPES.findIndex(t => t.id === mushroomType.id);
+      if (currentIndex > 0) {
+        const previousMushroom = MUSHROOM_TYPES[currentIndex - 1];
+        if (!unlockedTypes.includes(previousMushroom.id)) {
+          return; // Can't unlock if previous mushroom isn't unlocked
+        }
+      }
+      
+      setMushroomMoney(prev => prev - mushroomType.cost);
+      setUnlockedTypes(prev => [...prev, mushroomType.id]);
+    }
+  };
+
+  const buyPlot = () => {
+    const cost = PLOT_COSTS[totalPlots] || 10000;
+    if (totalPlots < 16 && magicEssence >= cost) {
+      setMagicEssence(prev => prev - cost);
+      setTotalPlots(prev => prev + 1);
+    }
+  };
+
+  const buyAutoFarmer = () => {
+    if (!hasAutoFarmer && magicEssence >= AUTO_FARMER_COST) {
+      setMagicEssence(prev => prev - AUTO_FARMER_COST);
+      setHasAutoFarmer(true);
+    }
+  };
+
+  const applyDewdrop = (mushroomId) => {
+    if (dewdrops > 0 && !boostedTypes[mushroomId]) {
+      setDewdrops(prev => prev - 1);
+      setBoostedTypes(prev => ({ ...prev, [mushroomId]: true }));
+    }
+  };
+
+  const getMultiplier = (mushroomId) => {
+    return boostedTypes[mushroomId] ? 2 : 1;
+  };
+
+  const getSpeedMultiplier = (mushroomId) => {
+    // Base speed from dewdrop (2x if boosted)
+    let speedMult = boostedTypes[mushroomId] ? 2 : 1;
+    
+    // Add decor bonuses
+    decorItems.forEach(item => {
+      const shopItem = SHOP_ITEMS.find(s => s.id === item);
+      if (shopItem && (shopItem.effect === 'speed' || shopItem.effect === 'all')) {
+        if (shopItem.effect === 'speed') {
+          speedMult += shopItem.value; // Additive bonus
+        } else if (shopItem.effect === 'all') {
+          speedMult *= shopItem.value; // Multiplicative bonus
+        }
+      }
+    });
+    
+    return speedMult;
+  };
+
+  const getMoneyMultiplier = () => {
+    let mult = 1;
+    decorItems.forEach(item => {
+      const shopItem = SHOP_ITEMS.find(s => s.id === item);
+      if (shopItem && (shopItem.effect === 'money' || shopItem.effect === 'all')) {
+        mult *= shopItem.value;
+      }
+    });
+    return mult;
+  };
+
+  const getEssenceMultiplier = () => {
+    let mult = 1;
+    decorItems.forEach(item => {
+      const shopItem = SHOP_ITEMS.find(s => s.id === item);
+      if (shopItem && (shopItem.effect === 'essence' || shopItem.effect === 'all')) {
+        mult *= shopItem.value;
+      }
+    });
+    return mult;
+  };
+
+  const buyDecorItem = (itemId) => {
+    const item = SHOP_ITEMS.find(s => s.id === itemId);
+    if (!item || decorItems.includes(itemId)) return;
+    
+    if (coins >= item.cost) {
+      setCoins(prev => prev - item.cost);
+      setDecorItems(prev => [...prev, itemId]);
+    }
+  };
+
+  const buyShovel = () => {
+    if (!hasShovel && magicEssence >= SHOVEL_COST) {
+      setMagicEssence(prev => prev - SHOVEL_COST);
+      setHasShovel(true);
+    }
+  };
+
+  const unlockPlantVersion = (mushroomId) => {
+    const mushroom = MUSHROOM_TYPES.find(m => m.id === mushroomId);
+    if (!mushroom || plantVersions[mushroomId]) return;
+    
+    const plantCost = mushroom.cost * 2;
+    if (mushroomMoney >= plantCost) {
+      setMushroomMoney(prev => prev - plantCost);
+      setPlantVersions(prev => ({ ...prev, [mushroomId]: true }));
+    }
+  };
+
+  const removePlant = (index) => {
+    if (!hasShovel) return;
+    const newPlots = [...plots];
+    newPlots[index] = null;
+    setPlots(newPlots);
+  };
+
+  const plantPermanentMushroom = (mushroomType) => {
+    const emptyPlot = plots.findIndex(p => !p);
+    if (emptyPlot !== -1) {
+      const newPlots = [...plots];
+      newPlots[emptyPlot] = {
+        type: mushroomType,
+        plantedAt: Date.now(),
+        stage: 'grown',
+        progress: 1,
+        isPermanent: true,
+        lastHarvest: Date.now()
+      };
+      setPlots(newPlots);
+    }
+  };
+
+  const plantMushroom = (index, mushroomType) => {
+    if (plots[index]) return;
+    
+    const newPlots = [...plots];
+    newPlots[index] = {
+      type: mushroomType,
+      plantedAt: Date.now(),
+      stage: 'growing',
+      progress: 0
+    };
+    setPlots(newPlots);
+  };
+
+  const harvestMushroom = (index) => {
+    const plot = plots[index];
+    if (!plot || plot.stage !== 'grown') return;
+
+    const dewdropMultiplier = getMultiplier(plot.type.id);
+    const decorMoneyMult = getMoneyMultiplier();
+    const decorEssenceMult = getEssenceMultiplier();
+    
+    // Apply fairy dust bonus if present
+    const fairyDust = fairyDustedPlots[index];
+    const fairyMoneyMult = (fairyDust && fairyDust.type === 'money') ? fairyDust.multiplier : 1;
+    const fairyEssenceMult = (fairyDust && fairyDust.type === 'essence') ? fairyDust.multiplier : 1;
+    
+    const baseMoney = getMoneyForRarity(plot.type.rarity) * dewdropMultiplier * decorMoneyMult * fairyMoneyMult;
+    const baseEssence = plot.type.magic * dewdropMultiplier * decorEssenceMult * fairyEssenceMult;
+    
+    let moneyMultiplier = 1;
+    let essenceMultiplier = 1;
+    
+    if (activeEvent) {
+      if (activeEvent.effect === 'money' || activeEvent.effect === 'double') {
+        moneyMultiplier = 2;
+      }
+      if (activeEvent.effect === 'essence' || activeEvent.effect === 'double') {
+        essenceMultiplier = 2;
+      }
+    }
+
+    const earnedMoney = baseMoney * moneyMultiplier;
+    const earnedEssence = baseEssence * essenceMultiplier;
+
+    // 3% chance to drop a dewdrop
+    const dewdropDrop = Math.random() < DEWDROP_CHANCE;
+    if (dewdropDrop) {
+      setDewdrops(prev => prev + 1);
+    }
+
+    // Always get 2 coins per harvest (affected by dewdrop)
+    const coinAmount = 2 * dewdropMultiplier;
+    setCoins(prev => prev + coinAmount);
+
+    setMagicEssence(prev => prev + earnedEssence);
+    setMushroomMoney(prev => prev + earnedMoney);
+    
+    setHarvested(prev => ({
+      ...prev,
+      [plot.type.id]: (prev[plot.type.id] || 0) + 1
+    }));
+
+    // Create harvest particles
+    const plotsPerRow = Math.ceil(Math.sqrt(totalPlots));
+    const col = index % plotsPerRow;
+    const row = Math.floor(index / plotsPerRow);
+    const particleCount = dewdropDrop ? 20 : 15;
+    const newParticles = Array.from({ length: particleCount }, (_, i) => ({
+      id: Date.now() + i,
+      x: (col / plotsPerRow) * 100 + (50 / plotsPerRow),
+      y: (row / Math.ceil(totalPlots / plotsPerRow)) * 100 + (50 / Math.ceil(totalPlots / plotsPerRow)),
+      color: plot.type.color,
+      isMoney: i % 5 === 0,
+      isEssence: i % 5 === 1,
+      isDewdrop: dewdropDrop && i % 5 === 2,
+      isCoin: i % 5 === 3 || i % 5 === 4
+    }));
+    setParticles(prev => [...prev, ...newParticles]);
+    setTimeout(() => {
+      setParticles(prev => prev.filter(p => !newParticles.find(np => np.id === p.id)));
+    }, 1500);
+
+    const newPlots = [...plots];
+    newPlots[index] = null;
+    setPlots(newPlots);
+    
+    // Clear fairy dust from this plot
+    if (fairyDustedPlots[index]) {
+      setFairyDustedPlots(prev => {
+        const newDusted = { ...prev };
+        delete newDusted[index];
+        return newDusted;
+      });
+    }
+  };
+
+  const availableTypes = MUSHROOM_TYPES.filter(t => unlockedTypes.includes(t.id));
+
+  return (
+    <div style={{
+      minHeight: '100vh',
+      background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 25%, #1e293b 50%, #0f172a 75%, #1e1b4b 100%)',
+      backgroundSize: '400% 400%',
+      animation: 'gradient-shift 20s ease infinite',
+      fontFamily: '"Quicksand", "Comic Neue", cursive',
+      padding: '2rem',
+      position: 'relative',
+      overflow: 'hidden'
+    }}>
+      {/* Animated floating orbs in background */}
+      <div style={{
+        position: 'fixed',
+        top: '5%',
+        left: '5%',
+        width: '600px',
+        height: '600px',
+        background: 'radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(80px)',
+        animation: 'float-orb 25s ease-in-out infinite',
+        pointerEvents: 'none',
+        zIndex: 0
+      }} />
+      <div style={{
+        position: 'fixed',
+        bottom: '5%',
+        right: '5%',
+        width: '500px',
+        height: '500px',
+        background: 'radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(70px)',
+        animation: 'float-orb 30s ease-in-out infinite reverse',
+        pointerEvents: 'none',
+        zIndex: 0
+      }} />
+      <div style={{
+        position: 'fixed',
+        top: '40%',
+        right: '30%',
+        width: '400px',
+        height: '400px',
+        background: 'radial-gradient(circle, rgba(52, 211, 153, 0.12) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(60px)',
+        animation: 'float-orb 35s ease-in-out infinite',
+        pointerEvents: 'none',
+        zIndex: 0
+      }} />
+
+      {/* Ambient floating sparkles */}
+      {ambientParticles.map(particle => (
+        <div
+          key={particle.id}
+          style={{
+            position: 'fixed',
+            left: `${particle.x}%`,
+            top: `${particle.y}%`,
+            width: `${particle.size}px`,
+            height: `${particle.size}px`,
+            borderRadius: '50%',
+            background: particle.type === 'sparkle' 
+              ? 'radial-gradient(circle, rgba(251, 191, 36, 0.9) 0%, rgba(251, 191, 36, 0) 70%)'
+              : 'radial-gradient(circle, rgba(167, 139, 250, 0.7) 0%, rgba(167, 139, 250, 0) 70%)',
+            boxShadow: particle.type === 'sparkle'
+              ? '0 0 20px rgba(251, 191, 36, 0.6)'
+              : '0 0 15px rgba(167, 139, 250, 0.5)',
+            animation: `float-ambient ${particle.duration}s ease-in-out infinite`,
+            animationDelay: `${particle.delay}s`,
+            pointerEvents: 'none',
+            zIndex: 1
+          }}
+        />
+      ))}
+      
+      {/* Ambient background elements */}
+      <div style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: activeEvent 
+          ? `radial-gradient(circle at 50% 50%, ${activeEvent.color}25 0%, transparent 70%)`
+          : 'transparent',
+        pointerEvents: 'none',
+        transition: 'background 1s ease',
+        zIndex: 1
+      }} />
+
+      {/* Floating particles */}
+      {particles.map(particle => (
+        <div
+          key={particle.id}
+          style={{
+            position: 'absolute',
+            left: `${particle.x}%`,
+            top: `${particle.y}%`,
+            fontSize: particle.isMoney ? '1.2rem' : particle.isEssence ? '1rem' : particle.isDewdrop ? '1.3rem' : particle.isCoin ? '1.1rem' : '8px',
+            fontWeight: 700,
+            color: particle.isMoney ? '#fbbf24' : particle.isEssence ? '#a78bfa' : particle.isDewdrop ? '#38bdf8' : particle.isCoin ? '#f59e0b' : particle.color,
+            animation: 'float-away 1.5s ease-out forwards',
+            pointerEvents: 'none',
+            textShadow: (particle.isMoney || particle.isEssence || particle.isDewdrop || particle.isCoin) ? '0 0 8px currentColor' : 'none',
+            zIndex: 100
+          }}
+        >
+          {particle.isMoney ? '🍄' : particle.isEssence ? '✨' : particle.isDewdrop ? '💧' : particle.isCoin ? '🪙' : '●'}
+        </div>
+      ))}
+
+      {/* Event particles */}
+      {eventParticles.map(particle => (
+        <div
+          key={particle.id}
+          style={{
+            position: 'absolute',
+            left: `${particle.x}%`,
+            top: `${particle.y}%`,
+            fontSize: '1.5rem',
+            animation: `event-sparkle 2s ease-out forwards`,
+            animationDelay: `${particle.delay}s`,
+            pointerEvents: 'none',
+            zIndex: 50
+          }}
+        >
+          {activeEvent?.icon}
+        </div>
+      ))}
+
+      {/* Cute creatures passing by */}
+      {cuteCreature && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: '10%',
+            left: '-100px',
+            fontSize: '3rem',
+            animation: 'creature-walk 8s linear forwards',
+            zIndex: 40,
+            filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))'
+          }}
+        >
+          {cuteCreature.emoji}
+        </div>
+      )}
+
+      {/* Fairy animation */}
+      {fairy && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: '30%',
+            left: fairy.x,
+            fontSize: '3rem',
+            animation: 'fairy-fly 4s ease-in-out forwards',
+            zIndex: 50,
+            filter: 'drop-shadow(0 4px 12px rgba(236, 72, 153, 0.6))',
+            transition: 'all 0.5s ease-out'
+          }}
+        >
+          🧚
+        </div>
+      )}
+
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Comic+Neue:wght@700&display=swap');
+        
+        @keyframes float-away {
+          0% {
+            transform: translate(0, 0) scale(1);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(var(--random-x, 30px), -100px) scale(0.5);
+            opacity: 0;
+          }
+        }
+
+        @keyframes event-sparkle {
+          0% {
+            transform: translate(0, 0) scale(0) rotate(0deg);
+            opacity: 0;
+          }
+          20% {
+            opacity: 1;
+          }
+          80% {
+            opacity: 1;
+          }
+          100% {
+            transform: translate(0, -150px) scale(1.5) rotate(360deg);
+            opacity: 0;
+          }
+        }
+
+        @keyframes glow-pulse {
+          0%, 100% { 
+            filter: drop-shadow(0 0 8px currentColor);
+            transform: scale(1);
+          }
+          50% { 
+            filter: drop-shadow(0 0 16px currentColor);
+            transform: scale(1.05);
+          }
+        }
+
+        @keyframes grow-in {
+          0% {
+            transform: scale(0) rotate(-180deg);
+            opacity: 0;
+          }
+          60% {
+            transform: scale(1.15) rotate(10deg);
+          }
+          100% {
+            transform: scale(1) rotate(0deg);
+            opacity: 1;
+          }
+        }
+
+        @keyframes shimmer {
+          0% { background-position: -200% center; }
+          100% { background-position: 200% center; }
+        }
+
+        @keyframes slide-down {
+          0% {
+            transform: translateY(-100%);
+            opacity: 0;
+          }
+          10% {
+            transform: translateY(0);
+            opacity: 1;
+          }
+          90% {
+            transform: translateY(0);
+            opacity: 1;
+          }
+          100% {
+            transform: translateY(-100%);
+            opacity: 0;
+          }
+        }
+
+        @keyframes pulse-border {
+          0%, 100% {
+            box-shadow: 0 0 20px currentColor;
+          }
+          50% {
+            box-shadow: 0 0 40px currentColor;
+          }
+        }
+
+        @keyframes creature-walk {
+          0% {
+            left: -100px;
+          }
+          100% {
+            left: calc(100% + 100px);
+          }
+        }
+
+        @keyframes slide-up {
+          0% {
+            bottom: -200px;
+            opacity: 0;
+          }
+          100% {
+            bottom: 2rem;
+            opacity: 1;
+          }
+        }
+
+        @keyframes fairy-fly {
+          0% {
+            left: -100px;
+            bottom: 30%;
+          }
+          50% {
+            bottom: 40%;
+          }
+          100% {
+            left: 50%;
+            bottom: 30%;
+            transform: translateX(-50%);
+          }
+        }
+
+        @keyframes gradient-shift {
+          0%, 100% {
+            background-position: 0% 50%;
+          }
+          50% {
+            background-position: 100% 50%;
+          }
+        }
+
+        @keyframes float-orb {
+          0%, 100% {
+            transform: translate(0, 0) scale(1);
+          }
+          33% {
+            transform: translate(30px, -30px) scale(1.1);
+          }
+          66% {
+            transform: translate(-20px, 20px) scale(0.9);
+          }
+        }
+
+        @keyframes float-ambient {
+          0%, 100% {
+            transform: translateY(0) translateX(0);
+            opacity: 0.3;
+          }
+          25% {
+            opacity: 0.8;
+          }
+          50% {
+            transform: translateY(-30px) translateX(20px);
+            opacity: 1;
+          }
+          75% {
+            opacity: 0.6;
+          }
+        }
+
+        @keyframes shimmer {
+          0% {
+            transform: translateX(-100%);
+          }
+          100% {
+            transform: translateX(100%);
+          }
+        }
+
+        @keyframes pulse-glow {
+          0%, 100% {
+            filter: drop-shadow(0 0 8px currentColor) brightness(1);
+          }
+          50% {
+            filter: drop-shadow(0 0 20px currentColor) brightness(1.3);
+          }
+        }
+
+        @keyframes rotate-slow {
+          from {
+            transform: rotate(0deg);
+          }
+          to {
+            transform: rotate(360deg);
+          }
+        }
+
+        @keyframes bounce-subtle {
+          0%, 100% {
+            transform: translateY(0);
+          }
+          50% {
+            transform: translateY(-8px);
+          }
+        }
+
+        @keyframes shine {
+          0% {
+            left: -100%;
+          }
+          100% {
+            left: 200%;
+          }
+        }
+        
+        @keyframes ripple {
+          0% {
+            transform: scale(0.8);
+            opacity: 1;
+          }
+          100% {
+            transform: scale(2.5);
+            opacity: 0;
+          }
+        }
+
+        .plot-space {
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .plot-space:hover {
+          transform: translateY(-4px);
+          filter: brightness(1.2);
+        }
+
+        .mushroom-grown {
+          animation: glow-pulse 2s ease-in-out infinite;
+          cursor: pointer;
+        }
+
+        .mushroom-grown:hover {
+          transform: scale(1.15);
+        }
+
+        .mushroom-growing {
+          animation: grow-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .event-banner {
+          animation: slide-down 1s ease-in-out;
+        }
+
+        .event-active {
+          animation: pulse-border 2s ease-in-out infinite;
+        }
+      `}</style>
+
+      {/* Magical Event Banner */}
+      {activeEvent && (
+        <div 
+          className="event-banner"
+          style={{
+            position: 'fixed',
+            top: '1rem',
+            right: '1rem',
+            background: `linear-gradient(135deg, ${activeEvent.color}dd, ${activeEvent.color}99)`,
+            backdropFilter: 'blur(10px)',
+            border: `3px solid ${activeEvent.color}`,
+            borderRadius: '20px',
+            padding: '1.25rem 2rem',
+            zIndex: 1000,
+            boxShadow: `0 8px 32px ${activeEvent.color}66, 0 0 60px ${activeEvent.color}44`,
+            color: 'white',
+            fontWeight: 700,
+            fontSize: '1rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '1rem',
+            animation: `slide-down ${activeEvent.duration}ms ease-in-out`,
+            maxWidth: '350px'
+          }}
+        >
+          <span style={{ fontSize: '2rem', animation: 'glow-pulse 1s ease-in-out infinite' }}>
+            {activeEvent.icon}
+          </span>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: '1.2rem', marginBottom: '0.25rem', textShadow: '0 2px 8px rgba(0,0,0,0.3)' }}>
+              {activeEvent.name}
+            </div>
+            <div style={{ fontSize: '0.85rem', opacity: 0.95, fontWeight: 500 }}>
+              {activeEvent.description}
+            </div>
+            <div style={{
+              marginTop: '0.5rem',
+              background: 'rgba(0, 0, 0, 0.3)',
+              borderRadius: '8px',
+              padding: '0.5rem',
+              fontSize: '1.2rem',
+              fontWeight: 700,
+              textAlign: 'center',
+              border: '2px solid rgba(255, 255, 255, 0.3)'
+            }}>
+              ⏱️ {Math.floor(eventTimeRemaining / 1000)}s
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mushroom Fact Banner */}
+      {mushroomFact && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: '2rem',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            background: 'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+            backdropFilter: 'blur(10px)',
+            border: '3px solid #a78bfa',
+            borderRadius: '20px',
+            padding: '1.25rem 2.5rem',
+            zIndex: 1000,
+            boxShadow: '0 8px 32px rgba(139, 92, 246, 0.6), 0 0 60px rgba(139, 92, 246, 0.4)',
+            color: 'white',
+            fontWeight: 600,
+            fontSize: '1.1rem',
+            maxWidth: '600px',
+            textAlign: 'center',
+            animation: 'slide-up 0.5s ease-out',
+            lineHeight: '1.6'
+          }}
+        >
+          <div style={{ marginBottom: '0.5rem', fontSize: '0.9rem', opacity: 0.9, textTransform: 'uppercase', letterSpacing: '1px' }}>
+            Mushroom Fact
+          </div>
+          {mushroomFact}
+        </div>
+      )}
+
+      <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+        {/* Header */}
+        <div style={{
+          textAlign: 'center',
+          marginBottom: '3rem',
+          animation: 'grow-in 0.8s ease-out'
+        }}>
+          <h1 style={{
+            fontSize: '4rem',
+            fontFamily: '"Comic Neue", cursive',
+            background: 'linear-gradient(135deg, #a78bfa, #60a5fa, #34d399)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundSize: '200% 200%',
+            animation: 'shimmer 3s linear infinite',
+            margin: '0 0 0.5rem 0',
+            filter: 'drop-shadow(0 4px 12px rgba(139, 92, 246, 0.4))'
+          }}>
+            🍄 Mystic Mushroom Grove 🌙
+          </h1>
+          <p style={{
+            color: '#94a3b8',
+            fontSize: '1.2rem',
+            margin: 0
+          }}>
+            Cultivate magical fungi and harvest their mystical essence
+          </p>
+        </div>
+
+        {/* Stats Bar */}
+        <div style={{
+          background: activeEvent 
+            ? `linear-gradient(135deg, ${activeEvent.color}33, rgba(15, 23, 42, 0.8))`
+            : 'rgba(15, 23, 42, 0.6)',
+          backdropFilter: 'blur(10px)',
+          border: activeEvent 
+            ? `3px solid ${activeEvent.color}`
+            : '2px solid rgba(139, 92, 246, 0.3)',
+          borderRadius: '20px',
+          padding: '1.5rem 2rem',
+          marginBottom: '2rem',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+          gap: '1.5rem',
+          boxShadow: activeEvent 
+            ? `0 8px 32px ${activeEvent.color}66, 0 0 60px ${activeEvent.color}33`
+            : '0 8px 32px rgba(0, 0, 0, 0.3)',
+          transition: 'all 0.5s ease',
+          position: 'relative',
+          overflow: 'hidden'
+        }}>
+          {activeEvent && (
+            <div style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              height: '4px',
+              background: `linear-gradient(90deg, transparent, ${activeEvent.color}, transparent)`,
+              animation: 'shimmer 2s linear infinite'
+            }} />
+          )}
+          
+          {activeEvent && (
+            <div style={{ 
+              textAlign: 'center',
+              gridColumn: '1 / -1',
+              borderBottom: `2px solid ${activeEvent.color}44`,
+              paddingBottom: '1rem',
+              marginBottom: '0.5rem'
+            }}>
+              <div style={{ 
+                fontSize: '1.8rem',
+                marginBottom: '0.5rem',
+                animation: 'glow-pulse 1s ease-in-out infinite'
+              }}>
+                {activeEvent.icon}
+              </div>
+              <div style={{ 
+                color: activeEvent.color,
+                fontWeight: 700,
+                fontSize: '1.2rem',
+                marginBottom: '0.25rem',
+                textShadow: `0 0 10px ${activeEvent.color}`
+              }}>
+                {activeEvent.name} ACTIVE!
+              </div>
+              <div style={{ 
+                color: '#e2e8f0',
+                fontSize: '0.9rem',
+                marginBottom: '0.5rem'
+              }}>
+                {activeEvent.description}
+              </div>
+              <div style={{
+                display: 'inline-block',
+                background: `${activeEvent.color}33`,
+                border: `2px solid ${activeEvent.color}`,
+                borderRadius: '12px',
+                padding: '0.5rem 1rem',
+                fontWeight: 700,
+                color: activeEvent.color,
+                fontSize: '1rem'
+              }}>
+                ⏱️ {Math.floor(eventTimeRemaining / 1000)}s
+              </div>
+            </div>
+          )}
+
+          <div style={{ textAlign: 'center', position: 'relative' }}>
+            <div style={{ 
+              fontSize: '2.5rem',
+              color: '#f59e0b',
+              filter: 'drop-shadow(0 0 12px #f59e0b) drop-shadow(0 0 24px #f59e0b)',
+              marginBottom: '0.5rem',
+              fontWeight: 700,
+              animation: 'pulse-glow 3s ease-in-out infinite',
+              position: 'relative'
+            }}>
+              🪙 {coins}
+              <div style={{
+                position: 'absolute',
+                inset: 0,
+                background: 'radial-gradient(circle, rgba(245, 158, 11, 0.3) 0%, transparent 70%)',
+                filter: 'blur(20px)',
+                animation: 'pulse-glow 3s ease-in-out infinite',
+                zIndex: -1
+              }} />
+            </div>
+            <div style={{ 
+              color: '#94a3b8', 
+              fontSize: '0.95rem', 
+              fontWeight: 600,
+              textTransform: 'uppercase',
+              letterSpacing: '1px'
+            }}>
+              Coins
+            </div>
+          </div>
+          <div style={{ textAlign: 'center', position: 'relative' }}>
+            <div style={{ 
+              fontSize: '2.5rem',
+              color: '#38bdf8',
+              filter: 'drop-shadow(0 0 12px #38bdf8) drop-shadow(0 0 24px #38bdf8)',
+              marginBottom: '0.5rem',
+              fontWeight: 700,
+              animation: 'pulse-glow 3s ease-in-out infinite 0.5s',
+              position: 'relative'
+            }}>
+              💧 {dewdrops}
+              <div style={{
+                position: 'absolute',
+                inset: 0,
+                background: 'radial-gradient(circle, rgba(56, 189, 248, 0.3) 0%, transparent 70%)',
+                filter: 'blur(20px)',
+                animation: 'pulse-glow 3s ease-in-out infinite 0.5s',
+                zIndex: -1
+              }} />
+            </div>
+            <div style={{ 
+              color: '#94a3b8', 
+              fontSize: '0.95rem', 
+              fontWeight: 600,
+              textTransform: 'uppercase',
+              letterSpacing: '1px'
+            }}>
+              Dewdrops
+            </div>
+          </div>
+          <div style={{ textAlign: 'center', position: 'relative' }}>
+            <div style={{ 
+              fontSize: '2.5rem',
+              color: '#fbbf24',
+              filter: 'drop-shadow(0 0 12px #fbbf24) drop-shadow(0 0 24px #fbbf24)',
+              marginBottom: '0.5rem',
+              fontWeight: 700,
+              animation: 'pulse-glow 3s ease-in-out infinite 1s',
+              position: 'relative'
+            }}>
+              🍄 {mushroomMoney}
+              <div style={{
+                position: 'absolute',
+                inset: 0,
+                background: 'radial-gradient(circle, rgba(251, 191, 36, 0.3) 0%, transparent 70%)',
+                filter: 'blur(20px)',
+                animation: 'pulse-glow 3s ease-in-out infinite 1s',
+                zIndex: -1
+              }} />
+            </div>
+            <div style={{ 
+              color: '#94a3b8', 
+              fontSize: '0.95rem', 
+              fontWeight: 600,
+              textTransform: 'uppercase',
+              letterSpacing: '1px'
+            }}>
+              Mushroom Money
+            </div>
+          </div>
+          <div style={{ textAlign: 'center', position: 'relative' }}>
+            <div style={{ 
+              fontSize: '2.5rem',
+              color: '#a78bfa',
+              filter: 'drop-shadow(0 0 12px #a78bfa) drop-shadow(0 0 24px #a78bfa)',
+              marginBottom: '0.5rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem',
+              fontWeight: 700,
+              animation: 'pulse-glow 3s ease-in-out infinite 1.5s',
+              position: 'relative'
+            }}>
+              <Sparkles size={32} style={{ animation: 'rotate-slow 20s linear infinite' }} />
+              {magicEssence}
+              <div style={{
+                position: 'absolute',
+                inset: 0,
+                background: 'radial-gradient(circle, rgba(167, 139, 250, 0.3) 0%, transparent 70%)',
+                filter: 'blur(20px)',
+                animation: 'pulse-glow 3s ease-in-out infinite 1.5s',
+                zIndex: -1
+              }} />
+            </div>
+            <div style={{ 
+              color: '#94a3b8', 
+              fontSize: '0.95rem', 
+              fontWeight: 600,
+              textTransform: 'uppercase',
+              letterSpacing: '1px'
+            }}>
+              Magic Essence
+            </div>
+          </div>
+          <div style={{ textAlign: 'center', position: 'relative' }}>
+            <div style={{ 
+              fontSize: '2.5rem',
+              color: '#60a5fa',
+              filter: 'drop-shadow(0 0 12px #60a5fa) drop-shadow(0 0 24px #60a5fa)',
+              marginBottom: '0.5rem',
+              fontWeight: 700,
+              animation: 'pulse-glow 3s ease-in-out infinite 2s',
+              position: 'relative'
+            }}>
+              {plots.filter(p => p !== null).length} / {totalPlots}
+              <div style={{
+                position: 'absolute',
+                inset: 0,
+                background: 'radial-gradient(circle, rgba(96, 165, 250, 0.3) 0%, transparent 70%)',
+                filter: 'blur(20px)',
+                animation: 'pulse-glow 3s ease-in-out infinite 2s',
+                zIndex: -1
+              }} />
+            </div>
+            <div style={{ 
+              color: '#94a3b8', 
+              fontSize: '0.95rem', 
+              fontWeight: 600,
+              textTransform: 'uppercase',
+              letterSpacing: '1px'
+            }}>
+              Plots Used
+            </div>
+          </div>
+          <div style={{ textAlign: 'center', position: 'relative' }}>
+            <div style={{ 
+              fontSize: '2.5rem',
+              color: '#fbbf24',
+              filter: 'drop-shadow(0 0 12px #fbbf24) drop-shadow(0 0 24px #fbbf24)',
+              marginBottom: '0.5rem',
+              fontWeight: 700,
+              animation: 'pulse-glow 3s ease-in-out infinite 2.5s',
+              position: 'relative'
+            }}>
+              {Object.values(harvested).reduce((a, b) => a + b, 0)}
+              <div style={{
+                position: 'absolute',
+                inset: 0,
+                background: 'radial-gradient(circle, rgba(251, 191, 36, 0.3) 0%, transparent 70%)',
+                filter: 'blur(20px)',
+                animation: 'pulse-glow 3s ease-in-out infinite 2.5s',
+                zIndex: -1
+              }} />
+            </div>
+          </div>
+          <div style={{ textAlign: 'center', position: 'relative' }}>
+            <div style={{ 
+              fontSize: '2.5rem',
+              color: '#34d399',
+              filter: 'drop-shadow(0 0 12px #34d399) drop-shadow(0 0 24px #34d399)',
+              marginBottom: '0.5rem',
+              fontWeight: 700,
+              animation: 'pulse-glow 3s ease-in-out infinite 3s',
+              position: 'relative'
+            }}>
+              {totalPlots}
+              <div style={{
+                position: 'absolute',
+                inset: 0,
+                background: 'radial-gradient(circle, rgba(52, 211, 153, 0.3) 0%, transparent 70%)',
+                filter: 'blur(20px)',
+                animation: 'pulse-glow 3s ease-in-out infinite 3s',
+                zIndex: -1
+              }} />
+            </div>
+            <div style={{ 
+              color: '#94a3b8', 
+              fontSize: '0.95rem', 
+              fontWeight: 600,
+              textTransform: 'uppercase',
+              letterSpacing: '1px'
+            }}>
+              Max Plots
+            </div>
+          </div>
+          
+          <div style={{ 
+            textAlign: 'center',
+            gridColumn: activeEvent ? 'auto' : 'auto'
+          }}>
+            {hasAutoFarmer ? (
+              <>
+                <div style={{ 
+                  fontSize: '2rem',
+                  marginBottom: '0.5rem',
+                  animation: 'glow-pulse 2s ease-in-out infinite'
+                }}>
+                  🤖
+                </div>
+                <div style={{ color: '#34d399', fontSize: '0.9rem', fontWeight: 600 }}>
+                  Auto-Farmer
+                </div>
+                <div style={{ color: '#64748b', fontSize: '0.75rem', marginTop: '0.25rem' }}>
+                  Active!
+                </div>
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={buyAutoFarmer}
+                  disabled={magicEssence < AUTO_FARMER_COST}
+                  style={{
+                    background: magicEssence >= AUTO_FARMER_COST
+                      ? 'linear-gradient(135deg, #34d399, #10b981)'
+                      : 'rgba(71, 85, 105, 0.3)',
+                    color: magicEssence >= AUTO_FARMER_COST ? 'white' : '#64748b',
+                    border: 'none',
+                    padding: '0.75rem 1rem',
+                    borderRadius: '12px',
+                    cursor: magicEssence >= AUTO_FARMER_COST ? 'pointer' : 'not-allowed',
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '0.25rem',
+                    boxShadow: magicEssence >= AUTO_FARMER_COST 
+                      ? '0 4px 12px rgba(52, 211, 153, 0.4)' 
+                      : 'none',
+                    transition: 'all 0.3s ease',
+                    width: '100%',
+                    minHeight: '80px'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (magicEssence >= AUTO_FARMER_COST) {
+                      e.currentTarget.style.transform = 'scale(1.05)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'scale(1)';
+                  }}
+                >
+                  <span style={{ fontSize: '1.5rem' }}>🤖</span>
+                  <span>Auto-Farmer</span>
+                  <span style={{ fontSize: '0.75rem' }}>✨ {AUTO_FARMER_COST}</span>
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+          gap: '2rem',
+          marginBottom: '2rem'
+        }}>
+          {/* Garden Grid */}
+          <div style={{
+            background: 'rgba(15, 23, 42, 0.4)',
+            backdropFilter: 'blur(10px)',
+            border: activeEvent 
+              ? `3px solid ${activeEvent.color}`
+              : '2px solid rgba(139, 92, 246, 0.2)',
+            borderRadius: '24px',
+            padding: '2rem',
+            boxShadow: activeEvent
+              ? `0 8px 32px ${activeEvent.color}66, 0 0 60px ${activeEvent.color}33, inset 0 0 60px ${activeEvent.color}11`
+              : '0 8px 32px rgba(0, 0, 0, 0.3)',
+            transition: 'all 0.5s ease'
+          }}>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '1.5rem',
+              gap: '1rem',
+              flexWrap: 'wrap'
+            }}>
+              <h2 style={{
+                color: '#e2e8f0',
+                fontSize: '1.5rem',
+                margin: 0,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem'
+              }}>
+                <Moon size={24} color="#a78bfa" />
+                Enchanted Garden
+              </h2>
+              
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                {unlockedTypes.includes('primordial') && !hasShovel && (
+                  <button
+                    onClick={buyShovel}
+                    disabled={magicEssence < SHOVEL_COST}
+                    style={{
+                      background: magicEssence >= SHOVEL_COST
+                        ? 'linear-gradient(135deg, #ef4444, #dc2626)'
+                        : 'rgba(71, 85, 105, 0.3)',
+                      color: magicEssence >= SHOVEL_COST ? 'white' : '#64748b',
+                      border: 'none',
+                      padding: '0.75rem 1.25rem',
+                      borderRadius: '12px',
+                      cursor: magicEssence >= SHOVEL_COST ? 'pointer' : 'not-allowed',
+                      fontWeight: 600,
+                      fontSize: '0.9rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      boxShadow: magicEssence >= SHOVEL_COST 
+                        ? '0 4px 12px rgba(239, 68, 68, 0.4)' 
+                        : 'none',
+                      transition: 'all 0.3s ease'
+                    }}
+                    onMouseEnter={(e) => {
+                      if (magicEssence >= SHOVEL_COST) {
+                        e.currentTarget.style.transform = 'scale(1.05)';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'scale(1)';
+                    }}
+                  >
+                    🗑️ Buy Shovel ({SHOVEL_COST} ✨)
+                  </button>
+                )}
+
+                {totalPlots < 16 && (
+                  <button
+                    onClick={buyPlot}
+                    disabled={magicEssence < (PLOT_COSTS[totalPlots] || 10000)}
+                    style={{
+                      background: magicEssence >= (PLOT_COSTS[totalPlots] || 10000)
+                        ? 'linear-gradient(135deg, #a78bfa, #8b5cf6)'
+                        : 'rgba(71, 85, 105, 0.3)',
+                      color: magicEssence >= (PLOT_COSTS[totalPlots] || 10000) ? 'white' : '#64748b',
+                      border: 'none',
+                      padding: '0.75rem 1.25rem',
+                      borderRadius: '12px',
+                      cursor: magicEssence >= (PLOT_COSTS[totalPlots] || 10000) ? 'pointer' : 'not-allowed',
+                      fontWeight: 600,
+                      fontSize: '0.9rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      boxShadow: magicEssence >= (PLOT_COSTS[totalPlots] || 10000) 
+                        ? '0 4px 12px rgba(139, 92, 246, 0.4)' 
+                        : 'none',
+                      transition: 'all 0.3s ease'
+                    }}
+                    onMouseEnter={(e) => {
+                      if (magicEssence >= (PLOT_COSTS[totalPlots] || 10000)) {
+                        e.currentTarget.style.transform = 'scale(1.05)';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'scale(1)';
+                    }}
+                  >
+                    <Plus size={18} />
+                    Buy Plot ({PLOT_COSTS[totalPlots] || 10000} ✨)
+                  </button>
+                )}
+              </div>
+            </div>
+            
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: `repeat(${Math.ceil(Math.sqrt(totalPlots))}, 1fr)`,
+              gap: '1rem',
+              minHeight: '400px'
+            }}>
+              {plots.map((plot, index) => {
+                return (
+                  <div
+                    key={`plot-${index}-${totalPlots}`}
+                    onClick={() => plot?.stage === 'grown' && !plot?.isPermanent && harvestMushroom(index)}
+                    className="plot-space"
+                    style={{
+                      background: plot 
+                        ? plot.isPermanent
+                          ? `radial-gradient(circle, ${plot.type.color}30, rgba(16, 185, 129, 0.2), rgba(15, 23, 42, 0.95))`
+                          : plot.isEventMushroom 
+                            ? `radial-gradient(circle, ${plot.type.color}40, rgba(251, 191, 36, 0.25), rgba(15, 23, 42, 0.95))`
+                            : `radial-gradient(circle, ${plot.type.color}25, rgba(15, 23, 42, 0.95))`
+                        : 'rgba(30, 41, 59, 0.6)',
+                      border: plot?.stage === 'grown' && !plot?.isPermanent
+                        ? `4px solid ${plot.type.color}`
+                        : plot?.isPermanent
+                          ? '4px solid #10b981'
+                          : plot?.isEventMushroom
+                            ? '4px solid #fbbf24'
+                            : '3px dashed rgba(100, 116, 139, 0.3)',
+                      borderRadius: '20px',
+                      aspectRatio: '1',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: plot?.stage === 'grown' && !plot?.isPermanent ? 'pointer' : 'default',
+                      position: 'relative',
+                      overflow: 'hidden',
+                      boxShadow: plot?.stage === 'grown' && !plot?.isPermanent
+                        ? `0 0 40px ${plot.type.color}60, 0 8px 24px rgba(0,0,0,0.3), inset 0 2px 0 rgba(255,255,255,0.1)`
+                        : plot?.isPermanent
+                          ? '0 0 30px rgba(16, 185, 129, 0.6), 0 8px 24px rgba(0,0,0,0.3), inset 0 2px 0 rgba(255,255,255,0.1)'
+                          : plot?.isEventMushroom
+                            ? '0 0 30px rgba(251, 191, 36, 0.6), 0 8px 24px rgba(0,0,0,0.3), inset 0 2px 0 rgba(255,255,255,0.1)'
+                            : '0 4px 12px rgba(0,0,0,0.2)',
+                      transition: 'all 0.3s ease',
+                      transform: plot?.stage === 'grown' ? 'scale(1)' : 'scale(0.98)'
+                    }}
+                  >
+                    {plot ? (
+                      <>
+                        {/* Ripple effect for grown mushrooms */}
+                        {plot.stage === 'grown' && !plot.isPermanent && (
+                          <>
+                            <div style={{
+                              position: 'absolute',
+                              top: '50%',
+                              left: '50%',
+                              transform: 'translate(-50%, -50%)',
+                              width: '80%',
+                              height: '80%',
+                              borderRadius: '50%',
+                              border: `3px solid ${plot.type.color}`,
+                              animation: 'ripple 2s ease-out infinite',
+                              pointerEvents: 'none',
+                              zIndex: 1
+                            }} />
+                            <div style={{
+                              position: 'absolute',
+                              top: '50%',
+                              left: '50%',
+                              transform: 'translate(-50%, -50%)',
+                              width: '80%',
+                              height: '80%',
+                              borderRadius: '50%',
+                              border: `3px solid ${plot.type.color}`,
+                              animation: 'ripple 2s ease-out infinite 1s',
+                              pointerEvents: 'none',
+                              zIndex: 1
+                            }} />
+                          </>
+                        )}
+                        
+                        {plot.isPermanent && (
+                          <div style={{
+                            position: 'absolute',
+                            top: '0.5rem',
+                            left: '0.5rem',
+                            background: 'linear-gradient(135deg, #10b981, #059669)',
+                            color: 'white',
+                            padding: '0.25rem 0.5rem',
+                            borderRadius: '8px',
+                            fontSize: '0.65rem',
+                            fontWeight: 700,
+                            boxShadow: '0 2px 8px rgba(16, 185, 129, 0.5)',
+                            zIndex: 10
+                          }}>
+                            🌱 PLANT
+                          </div>
+                        )}
+                        {hasShovel && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removePlant(index);
+                            }}
+                            style={{
+                              position: 'absolute',
+                              top: '0.5rem',
+                              right: '0.5rem',
+                              background: 'rgba(239, 68, 68, 0.9)',
+                              color: 'white',
+                              border: 'none',
+                              padding: '0.25rem 0.5rem',
+                              borderRadius: '8px',
+                              fontSize: '0.8rem',
+                              cursor: 'pointer',
+                              zIndex: 10,
+                              fontWeight: 600
+                            }}
+                          >
+                            🗑️
+                          </button>
+                        )}
+                        {plot.isEventMushroom && (
+                          <div style={{
+                            position: 'absolute',
+                            top: '0.5rem',
+                            right: '0.5rem',
+                            background: 'linear-gradient(135deg, #fbbf24, #f59e0b)',
+                            color: 'white',
+                            padding: '0.25rem 0.5rem',
+                            borderRadius: '8px',
+                            fontSize: '0.65rem',
+                            fontWeight: 700,
+                            boxShadow: '0 2px 8px rgba(251, 191, 36, 0.5)',
+                            zIndex: 10
+                          }}>
+                            ⭐ EVENT
+                          </div>
+                        )}
+                        {fairyDustedPlots[index] && (
+                          <div style={{
+                            position: 'absolute',
+                            top: '0.5rem',
+                            left: '50%',
+                            transform: 'translateX(-50%)',
+                            background: 'linear-gradient(135deg, #ec4899, #db2777)',
+                            color: 'white',
+                            padding: '0.25rem 0.5rem',
+                            borderRadius: '8px',
+                            fontSize: '0.65rem',
+                            fontWeight: 700,
+                            boxShadow: '0 0 12px rgba(236, 72, 153, 0.6)',
+                            zIndex: 10,
+                            animation: 'glow-pulse 1s ease-in-out infinite'
+                          }}>
+                            ✨ {fairyDustedPlots[index].type === 'money' ? '+50% 🍄' : '+50% ✨'}
+                          </div>
+                        )}
+                        <div 
+                          className={plot.stage === 'grown' ? 'mushroom-grown' : 'mushroom-growing'}
+                          style={{
+                            marginBottom: '0.5rem'
+                          }}
+                        >
+                          <MushroomSVG 
+                            color={plot.type.color} 
+                            type={plot.type.type}
+                            grown={plot.stage === 'grown'}
+                          />
+                        </div>
+                        {plot.stage === 'growing' && (
+                          <>
+                            <div style={{
+                              width: '80%',
+                              height: '6px',
+                              background: 'rgba(30, 41, 59, 0.8)',
+                              borderRadius: '3px',
+                              overflow: 'hidden',
+                              border: '1px solid rgba(100, 116, 139, 0.3)'
+                            }}>
+                              <div style={{
+                                height: '100%',
+                                width: `${plot.progress * 100}%`,
+                                background: `linear-gradient(90deg, ${plot.type.color}, ${plot.type.color}dd)`,
+                                transition: 'width 0.1s linear',
+                                boxShadow: `0 0 8px ${plot.type.color}`
+                              }} />
+                            </div>
+                          </>
+                        )}
+                        {plot.stage === 'grown' && !plot.isPermanent && (
+                          <div style={{
+                            color: '#94a3b8',
+                            fontSize: '0.65rem',
+                            fontWeight: 600,
+                            marginTop: '0.25rem'
+                          }}>
+                            Click to harvest!
+                          </div>
+                        )}
+                        {plot.isPermanent && (() => {
+                          const timeSinceLastHarvest = currentTime - plot.lastHarvest;
+                          const timeUntilNext = Math.max(0, 5000 - timeSinceLastHarvest);
+                          return (
+                            <div style={{
+                              color: '#10b981',
+                              fontSize: '0.8rem',
+                              fontWeight: 700,
+                              marginTop: '0.25rem',
+                              textShadow: '0 0 8px #10b981'
+                            }}>
+                              Next: {(timeUntilNext / 1000).toFixed(1)}s
+                            </div>
+                          );
+                        })()}
+                      </>
+                    ) : (
+                      <Droplets size={32} color="#475569" opacity={0.3} />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Mushroom Types Panel */}
+          <div style={{
+            background: 'rgba(15, 23, 42, 0.4)',
+            backdropFilter: 'blur(10px)',
+            border: '2px solid rgba(139, 92, 246, 0.2)',
+            borderRadius: '24px',
+            padding: '2rem',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
+            maxHeight: '600px',
+            overflowY: 'auto'
+          }}>
+            <h2 style={{
+              color: '#e2e8f0',
+              fontSize: '1.5rem',
+              marginBottom: '1.5rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem'
+            }}>
+              <Sparkles size={24} color="#a78bfa" />
+              Spore Collection
+            </h2>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {/* Event mushroom - shows during events */}
+              {activeEvent && EVENT_MUSHROOMS[activeEvent.id] && (() => {
+                const eventType = EVENT_MUSHROOMS[activeEvent.id];
+                const harvestCount = harvested[eventType.id] || 0;
+
+                return (
+                  <div
+                    key={eventType.id}
+                    style={{
+                      background: `linear-gradient(135deg, ${eventType.color}25, rgba(251, 191, 36, 0.15), rgba(30, 41, 59, 0.6))`,
+                      border: `3px solid ${eventType.color}`,
+                      borderRadius: '12px',
+                      padding: '1rem',
+                      opacity: 1,
+                      boxShadow: `0 0 20px ${eventType.color}66`,
+                      animation: 'glow-pulse 2s ease-in-out infinite',
+                      transition: 'all 0.3s ease',
+                      position: 'relative',
+                      overflow: 'hidden'
+                    }}
+                  >
+                    {/* Event badge */}
+                    <div style={{
+                      position: 'absolute',
+                      top: '0.5rem',
+                      right: '0.5rem',
+                      background: 'linear-gradient(135deg, #fbbf24, #f59e0b)',
+                      color: 'white',
+                      padding: '0.25rem 0.75rem',
+                      borderRadius: '12px',
+                      fontSize: '0.7rem',
+                      fontWeight: 700,
+                      boxShadow: '0 2px 8px rgba(251, 191, 36, 0.5)',
+                      zIndex: 10
+                    }}>
+                      ⭐ FREE EVENT
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.75rem' }}>
+                      <div style={{ 
+                        transform: 'scale(0.6)',
+                        filter: `drop-shadow(0 0 12px ${eventType.color})`
+                      }}>
+                        <MushroomSVG 
+                          color={eventType.color} 
+                          type={eventType.type}
+                          grown={true}
+                        />
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ 
+                          color: '#fbbf24',
+                          fontWeight: 700,
+                          marginBottom: '0.25rem',
+                          fontSize: '1.1rem',
+                          textShadow: `0 0 8px ${eventType.color}`
+                        }}>
+                          {eventType.name}
+                        </div>
+                        <div style={{ 
+                          color: '#e2e8f0',
+                          fontSize: '0.85rem',
+                          fontStyle: 'italic'
+                        }}>
+                          {eventType.description}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '0.5rem',
+                      fontSize: '0.8rem',
+                      color: '#94a3b8',
+                      marginBottom: '0.75rem'
+                    }}>
+                      <span style={{ 
+                        background: `${eventType.color}44`,
+                        color: '#fbbf24',
+                        padding: '0.25rem 0.75rem',
+                        borderRadius: '12px',
+                        fontWeight: 600,
+                        textTransform: 'uppercase',
+                        fontSize: '0.7rem',
+                        border: `2px solid ${eventType.color}`
+                      }}>
+                        EVENT
+                      </span>
+                      <span style={{ fontWeight: 600, color: '#fbbf24' }}>🍄 30</span>
+                      <span style={{ fontWeight: 600, color: '#a78bfa' }}>✨ 40</span>
+                      {harvestCount > 0 && (
+                        <span style={{ color: '#34d399', fontWeight: 600 }}>
+                          Harvested: {harvestCount}
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        const emptyPlot = plots.findIndex(p => !p);
+                        if (emptyPlot !== -1) {
+                          const newPlots = [...plots];
+                          newPlots[emptyPlot] = {
+                            type: eventType,
+                            plantedAt: Date.now(),
+                            stage: 'growing',
+                            progress: 0,
+                            isEventMushroom: true
+                          };
+                          setPlots(newPlots);
+                        }
+                      }}
+                      disabled={plots.every(p => p !== null)}
+                      style={{
+                        width: '100%',
+                        padding: '0.75rem',
+                        background: plots.some(p => !p)
+                          ? `linear-gradient(135deg, ${eventType.color}, ${eventType.color}dd)`
+                          : 'rgba(71, 85, 105, 0.2)',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '8px',
+                        fontSize: '0.85rem',
+                        fontWeight: 600,
+                        cursor: plots.some(p => !p) ? 'pointer' : 'not-allowed',
+                        boxShadow: plots.some(p => !p) ? `0 4px 12px ${eventType.color}44` : 'none',
+                        transition: 'all 0.3s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        if (plots.some(p => !p)) e.currentTarget.style.transform = 'scale(1.02)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.transform = 'scale(1)';
+                      }}
+                    >
+                      {plots.some(p => !p) ? '🌱 Plant FREE Event Mushroom!' : '❌ Garden Full'}
+                    </button>
+                  </div>
+                );
+              })()}
+
+              {/* Regular mushrooms */}
+              {MUSHROOM_TYPES.map((type, typeIndex) => {
+                const isUnlocked = unlockedTypes.includes(type.id);
+                
+                // Check if previous mushroom is unlocked (for sequential unlock)
+                const previousMushroom = typeIndex > 0 ? MUSHROOM_TYPES[typeIndex - 1] : null;
+                const isPreviousUnlocked = !previousMushroom || unlockedTypes.includes(previousMushroom.id);
+                
+                const canUnlock = mushroomMoney >= type.cost && !isUnlocked && isPreviousUnlocked;
+                const harvestCount = harvested[type.id] || 0;
+
+                return (
+                  <div
+                    key={type.id}
+                    style={{
+                      background: isUnlocked
+                        ? `linear-gradient(135deg, ${type.color}25, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9))`
+                        : 'linear-gradient(135deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.7))',
+                      border: isUnlocked
+                        ? `3px solid ${type.color}66`
+                        : '3px solid rgba(71, 85, 105, 0.3)',
+                      borderRadius: '16px',
+                      padding: '1.25rem',
+                      opacity: isUnlocked ? 1 : 0.6,
+                      filter: isUnlocked ? 'none' : 'grayscale(0.5)',
+                      transition: 'all 0.3s ease',
+                      position: 'relative',
+                      overflow: 'hidden',
+                      boxShadow: isUnlocked 
+                        ? `0 8px 24px ${type.color}30, 0 0 40px ${type.color}15, inset 0 1px 0 rgba(255,255,255,0.1)`
+                        : '0 4px 12px rgba(0,0,0,0.2)',
+                      transform: isUnlocked ? 'translateY(0)' : 'translateY(4px)'
+                    }}
+                    onMouseEnter={(e) => {
+                      if (isUnlocked) {
+                        e.currentTarget.style.transform = 'translateY(-4px)';
+                        e.currentTarget.style.boxShadow = `0 12px 32px ${type.color}40, 0 0 50px ${type.color}20, inset 0 1px 0 rgba(255,255,255,0.15)`;
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (isUnlocked) {
+                        e.currentTarget.style.transform = 'translateY(0)';
+                        e.currentTarget.style.boxShadow = `0 8px 24px ${type.color}30, 0 0 40px ${type.color}15, inset 0 1px 0 rgba(255,255,255,0.1)`;
+                      }
+                    }}
+                  >
+                    {isUnlocked && (
+                      <>
+                        <div style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: '-100%',
+                          width: '100%',
+                          height: '100%',
+                          background: `linear-gradient(90deg, transparent, ${type.color}33, transparent)`,
+                          animation: 'shine 3s ease-in-out infinite',
+                          pointerEvents: 'none'
+                        }} />
+                        <div style={{
+                          position: 'absolute',
+                          top: '50%',
+                          left: '50%',
+                          transform: 'translate(-50%, -50%)',
+                          width: '150%',
+                          height: '150%',
+                          background: `radial-gradient(circle, ${type.color}15 0%, transparent 70%)`,
+                          pointerEvents: 'none',
+                          animation: 'pulse-glow 4s ease-in-out infinite'
+                        }} />
+                      </>
+                    )}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.75rem' }}>
+                      <div style={{ 
+                        transform: 'scale(0.6)',
+                        filter: isUnlocked ? `drop-shadow(0 0 8px ${type.color})` : 'none'
+                      }}>
+                        <MushroomSVG 
+                          color={type.color} 
+                          type={type.type}
+                          grown={isUnlocked}
+                        />
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ 
+                          color: isUnlocked ? '#e2e8f0' : '#64748b',
+                          fontWeight: 700,
+                          marginBottom: '0.25rem',
+                          fontSize: '1.1rem'
+                        }}>
+                          {type.name}
+                        </div>
+                        <div style={{ 
+                          color: '#94a3b8',
+                          fontSize: '0.85rem',
+                          fontStyle: 'italic'
+                        }}>
+                          {type.description}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '0.5rem',
+                      fontSize: '0.8rem',
+                      color: '#94a3b8',
+                      marginBottom: isUnlocked ? '0.75rem' : '0.75rem'
+                    }}>
+                      <span style={{ 
+                        background: isUnlocked ? `${type.color}33` : 'rgba(71, 85, 105, 0.3)',
+                        color: isUnlocked ? type.color : '#64748b',
+                        padding: '0.25rem 0.75rem',
+                        borderRadius: '12px',
+                        fontWeight: 600,
+                        textTransform: 'uppercase',
+                        fontSize: '0.7rem',
+                        border: `1px solid ${isUnlocked ? type.color + '66' : 'transparent'}`
+                      }}>
+                        {type.rarity}
+                      </span>
+                      <span style={{ fontWeight: 600 }}>🍄 {getMoneyForRarity(type.rarity)}{boostedTypes[type.id] ? ' ×2' : ''}</span>
+                      <span style={{ fontWeight: 600 }}>✨ {type.magic}{boostedTypes[type.id] ? ' ×2' : ''}</span>
+                      {harvestCount > 0 && (
+                        <span style={{ color: '#34d399', fontWeight: 600 }}>
+                          Harvested: {harvestCount}
+                        </span>
+                      )}
+                    </div>
+
+                    {isUnlocked && boostedTypes[type.id] && (
+                      <div style={{
+                        background: 'linear-gradient(135deg, #38bdf8, #0ea5e9)',
+                        padding: '0.5rem',
+                        borderRadius: '8px',
+                        marginBottom: '0.75rem',
+                        textAlign: 'center',
+                        color: 'white',
+                        fontSize: '0.85rem',
+                        fontWeight: 600,
+                        boxShadow: '0 0 12px rgba(56, 189, 248, 0.4)'
+                      }}>
+                        💧 Dewdrop Boosted! 2× rewards + 2× speed + 2× coins
+                      </div>
+                    )}
+
+                    {isUnlocked && !boostedTypes[type.id] && dewdrops > 0 && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          applyDewdrop(type.id);
+                        }}
+                        style={{
+                          width: '100%',
+                          padding: '0.75rem',
+                          marginBottom: '0.75rem',
+                          background: 'linear-gradient(135deg, #38bdf8, #0ea5e9)',
+                          color: 'white',
+                          border: 'none',
+                          borderRadius: '8px',
+                          fontSize: '0.85rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          boxShadow: '0 4px 12px rgba(56, 189, 248, 0.3)',
+                          transition: 'all 0.3s ease'
+                        }}
+                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.02)'}
+                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                      >
+                        💧 Apply Dewdrop (2× everything: rewards + speed + coins!)
+                      </button>
+                    )}
+
+                    {!isUnlocked && (
+                      <button
+                        onClick={() => unlockMushroom(type)}
+                        disabled={!canUnlock}
+                        style={{
+                          width: '100%',
+                          padding: '0.75rem',
+                          background: canUnlock
+                            ? 'linear-gradient(135deg, #fbbf24, #f59e0b)'
+                            : 'rgba(71, 85, 105, 0.2)',
+                          color: canUnlock ? 'white' : '#64748b',
+                          border: 'none',
+                          borderRadius: '8px',
+                          fontSize: '0.85rem',
+                          fontWeight: 600,
+                          cursor: canUnlock ? 'pointer' : 'not-allowed',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '0.5rem',
+                          boxShadow: canUnlock 
+                            ? '0 4px 12px rgba(251, 191, 36, 0.4), 0 2px 4px rgba(0,0,0,0.2), inset 0 -2px 0 rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2)'
+                            : '0 2px 4px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.05)',
+                          transition: 'all 0.2s ease',
+                          position: 'relative'
+                        }}
+                        onMouseEnter={(e) => {
+                          if (canUnlock) {
+                            e.currentTarget.style.transform = 'translateY(-2px)';
+                            e.currentTarget.style.boxShadow = '0 6px 16px rgba(251, 191, 36, 0.5), 0 4px 6px rgba(0,0,0,0.2), inset 0 -2px 0 rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.3)';
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'translateY(0)';
+                          e.currentTarget.style.boxShadow = canUnlock 
+                            ? '0 4px 12px rgba(251, 191, 36, 0.4), 0 2px 4px rgba(0,0,0,0.2), inset 0 -2px 0 rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2)'
+                            : '0 2px 4px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.05)';
+                        }}
+                        onMouseDown={(e) => {
+                          if (canUnlock) {
+                            e.currentTarget.style.transform = 'translateY(0)';
+                            e.currentTarget.style.boxShadow = '0 2px 6px rgba(251, 191, 36, 0.3), inset 0 2px 4px rgba(0,0,0,0.2)';
+                          }
+                        }}
+                        onMouseUp={(e) => {
+                          if (canUnlock) {
+                            e.currentTarget.style.transform = 'translateY(-2px)';
+                            e.currentTarget.style.boxShadow = '0 6px 16px rgba(251, 191, 36, 0.5), 0 4px 6px rgba(0,0,0,0.2), inset 0 -2px 0 rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.3)';
+                          }
+                        }}
+                      >
+                        {canUnlock ? (
+                          <>
+                            <span>Unlock for 🍄 {type.cost}</span>
+                          </>
+                        ) : !isPreviousUnlocked ? (
+                          <>
+                            <Lock size={14} />
+                            <span>Unlock {previousMushroom?.name} first</span>
+                          </>
+                        ) : (
+                          <>
+                            <Lock size={14} />
+                            <span>Need 🍄 {type.cost} (have {mushroomMoney})</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+
+                    {isUnlocked && (
+                      <button
+                        onClick={() => {
+                          const emptyPlot = plots.findIndex(p => !p);
+                          if (emptyPlot !== -1) plantMushroom(emptyPlot, type);
+                        }}
+                        disabled={plots.every(p => p !== null)}
+                        style={{
+                          width: '100%',
+                          padding: '0.75rem',
+                          marginTop: '0.75rem',
+                          background: plots.some(p => !p)
+                            ? `linear-gradient(135deg, ${type.color}, ${type.color}dd)`
+                            : 'rgba(71, 85, 105, 0.2)',
+                          color: 'white',
+                          border: 'none',
+                          borderRadius: '8px',
+                          fontSize: '0.85rem',
+                          fontWeight: 600,
+                          cursor: plots.some(p => !p) ? 'pointer' : 'not-allowed',
+                          boxShadow: plots.some(p => !p) 
+                            ? `0 4px 12px ${type.color}50, 0 2px 4px rgba(0,0,0,0.2), inset 0 -2px 0 rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2)`
+                            : '0 2px 4px rgba(0,0,0,0.1)',
+                          transition: 'all 0.2s ease'
+                        }}
+                        onMouseEnter={(e) => {
+                          if (plots.some(p => !p)) {
+                            e.currentTarget.style.transform = 'translateY(-2px)';
+                            e.currentTarget.style.boxShadow = `0 6px 16px ${type.color}60, 0 4px 6px rgba(0,0,0,0.2), inset 0 -2px 0 rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.3)`;
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'translateY(0)';
+                          e.currentTarget.style.boxShadow = plots.some(p => !p) 
+                            ? `0 4px 12px ${type.color}50, 0 2px 4px rgba(0,0,0,0.2), inset 0 -2px 0 rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2)`
+                            : '0 2px 4px rgba(0,0,0,0.1)';
+                        }}
+                      >
+                        {plots.some(p => !p) ? '🌱 Plant in Garden' : '❌ Garden Full'}
+                      </button>
+                    )}
+
+                    {/* Plant version unlock - after Primordial Spore */}
+                    {isUnlocked && unlockedTypes.includes('primordial') && !plantVersions[type.id] && type.cost > 0 && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          unlockPlantVersion(type.id);
+                        }}
+                        disabled={mushroomMoney < type.cost * 2}
+                        style={{
+                          width: '100%',
+                          padding: '0.75rem',
+                          marginTop: '0.5rem',
+                          background: mushroomMoney >= type.cost * 2
+                            ? 'linear-gradient(135deg, #10b981, #059669)'
+                            : 'rgba(71, 85, 105, 0.2)',
+                          color: 'white',
+                          border: 'none',
+                          borderRadius: '8px',
+                          fontSize: '0.85rem',
+                          fontWeight: 600,
+                          cursor: mushroomMoney >= type.cost * 2 ? 'pointer' : 'not-allowed',
+                          boxShadow: mushroomMoney >= type.cost * 2 ? '0 4px 12px rgba(16, 185, 129, 0.3)' : 'none',
+                          transition: 'all 0.3s ease'
+                        }}
+                        onMouseEnter={(e) => {
+                          if (mushroomMoney >= type.cost * 2) e.currentTarget.style.transform = 'scale(1.02)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'scale(1)';
+                        }}
+                      >
+                        🌱 Unlock PLANT Version (🍄 {type.cost * 2})
+                      </button>
+                    )}
+
+                    {plantVersions[type.id] && (
+                      <>
+                        <div style={{
+                          background: 'linear-gradient(135deg, #10b981, #059669)',
+                          padding: '0.5rem',
+                          borderRadius: '8px',
+                          marginTop: '0.5rem',
+                          textAlign: 'center',
+                          color: 'white',
+                          fontSize: '0.85rem',
+                          fontWeight: 600,
+                          boxShadow: '0 0 12px rgba(16, 185, 129, 0.4)'
+                        }}>
+                          🌱 PLANT VERSION UNLOCKED!
+                        </div>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            plantPermanentMushroom(type);
+                          }}
+                          disabled={plots.every(p => p !== null)}
+                          style={{
+                            width: '100%',
+                            padding: '0.75rem',
+                            marginTop: '0.5rem',
+                            background: plots.some(p => !p)
+                              ? 'linear-gradient(135deg, #10b981, #059669)'
+                              : 'rgba(71, 85, 105, 0.2)',
+                            color: 'white',
+                            border: 'none',
+                            borderRadius: '8px',
+                            fontSize: '0.85rem',
+                            fontWeight: 600,
+                            cursor: plots.some(p => !p) ? 'pointer' : 'not-allowed',
+                            boxShadow: plots.some(p => !p) ? '0 4px 12px rgba(16, 185, 129, 0.3)' : 'none',
+                            transition: 'all 0.3s ease'
+                          }}
+                          onMouseEnter={(e) => {
+                            if (plots.some(p => !p)) e.currentTarget.style.transform = 'scale(1.02)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.transform = 'scale(1)';
+                          }}
+                        >
+                          {plots.some(p => !p) ? '🌱 Plant PERMANENT (Harvests every 5s!)' : '❌ Garden Full'}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Shop Section */}
+        <div style={{
+          background: 'rgba(30, 41, 59, 0.6)',
+          backdropFilter: 'blur(10px)',
+          border: '2px solid rgba(251, 191, 36, 0.3)',
+          borderRadius: '20px',
+          padding: '2rem',
+          marginBottom: '2rem'
+        }}>
+          <h2 style={{
+            color: '#fbbf24',
+            fontSize: '1.8rem',
+            marginBottom: '1.5rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.75rem'
+          }}>
+            🏪 Decor Shop
+            <span style={{ fontSize: '1.2rem', color: '#f59e0b' }}>
+              (🪙 {coins} coins)
+            </span>
+          </h2>
+          
+          <div style={{ 
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+            gap: '1rem'
+          }}>
+            {SHOP_ITEMS.map(item => {
+              const owned = decorItems.includes(item.id);
+              const canAfford = coins >= item.cost;
+              
+              return (
+                <div
+                  key={item.id}
+                  style={{
+                    background: owned 
+                      ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.1))'
+                      : 'rgba(30, 41, 59, 0.6)',
+                    border: owned 
+                      ? '2px solid #10b981'
+                      : canAfford 
+                        ? '2px solid rgba(251, 191, 36, 0.5)'
+                        : '2px solid rgba(71, 85, 105, 0.3)',
+                    borderRadius: '12px',
+                    padding: '1.25rem',
+                    opacity: owned ? 0.7 : 1,
+                    transition: 'all 0.3s ease'
+                  }}
+                >
+                  <div style={{ 
+                    fontSize: '3rem', 
+                    textAlign: 'center',
+                    marginBottom: '0.75rem',
+                    filter: owned ? 'grayscale(0.3)' : 'none'
+                  }}>
+                    {item.emoji}
+                  </div>
+                  
+                  <div style={{ 
+                    color: '#e2e8f0',
+                    fontWeight: 700,
+                    fontSize: '1.1rem',
+                    textAlign: 'center',
+                    marginBottom: '0.5rem'
+                  }}>
+                    {item.name}
+                  </div>
+                  
+                  <div style={{
+                    color: '#94a3b8',
+                    fontSize: '0.85rem',
+                    textAlign: 'center',
+                    marginBottom: '0.75rem',
+                    lineHeight: '1.4'
+                  }}>
+                    {item.description}
+                  </div>
+                  
+                  <div style={{
+                    textAlign: 'center',
+                    marginBottom: '0.75rem'
+                  }}>
+                    {owned ? (
+                      <div style={{
+                        background: 'linear-gradient(135deg, #10b981, #059669)',
+                        color: 'white',
+                        padding: '0.5rem 1rem',
+                        borderRadius: '8px',
+                        fontSize: '0.9rem',
+                        fontWeight: 600,
+                        display: 'inline-block'
+                      }}>
+                        ✓ OWNED
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => buyDecorItem(item.id)}
+                        disabled={!canAfford}
+                        style={{
+                          width: '100%',
+                          padding: '0.75rem',
+                          background: canAfford
+                            ? 'linear-gradient(135deg, #f59e0b, #d97706)'
+                            : 'rgba(71, 85, 105, 0.3)',
+                          color: canAfford ? 'white' : '#64748b',
+                          border: 'none',
+                          borderRadius: '8px',
+                          fontSize: '0.9rem',
+                          fontWeight: 600,
+                          cursor: canAfford ? 'pointer' : 'not-allowed',
+                          boxShadow: canAfford ? '0 4px 12px rgba(245, 158, 11, 0.3)' : 'none',
+                          transition: 'all 0.3s ease'
+                        }}
+                        onMouseEnter={(e) => {
+                          if (canAfford) e.currentTarget.style.transform = 'scale(1.02)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'scale(1)';
+                        }}
+                      >
+                        🪙 Buy for {item.cost} coins
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Instructions */}
+        <div style={{
+          background: 'rgba(15, 23, 42, 0.4)',
+          backdropFilter: 'blur(10px)',
+          border: '2px solid rgba(139, 92, 246, 0.2)',
+          borderRadius: '20px',
+          padding: '1.5rem',
+          color: '#94a3b8',
+          fontSize: '0.95rem',
+          lineHeight: '1.6'
+        }}>
+          <div style={{ color: '#a78bfa', fontWeight: 700, marginBottom: '0.75rem', fontSize: '1.1rem' }}>
+            🍄 How to Play
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <strong style={{ color: '#f59e0b' }}>Coins (🪙):</strong> Earn 2 coins per harvest (permanent plants too!)! Dewdrops DOUBLE coin drops to 4! Spend them at the Decor Shop!
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <strong style={{ color: '#ec4899' }}>Fairy Home (🏠 300 coins):</strong> Attracts magical fairies with a 5% chance every 30 seconds! Fairies sprinkle fairy dust on random mushrooms for +50% money or essence on that harvest!
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <strong style={{ color: '#fbbf24' }}>Mushroom Money (🍄):</strong> Unlock mushrooms IN ORDER from commons to mythics! Common=5, Uncommon=10, Rare=20, Epic=35, Legendary=50, Mythic=75, Event=30.
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <strong style={{ color: '#a78bfa' }}>Magic Essence (✨):</strong> Each mushroom gives different amounts. Use it to expand your garden, buy the Auto-Farmer (700✨), or the Shovel (1000✨)!
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <strong style={{ color: '#38bdf8' }}>Dewdrops (💧):</strong> 3% chance to drop when harvesting! Apply a dewdrop to permanently double ALL rewards: money, essence, speed, AND coins! Ultimate boost!
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <strong style={{ color: '#34d399' }}>Magical Events:</strong> Every 20-45 seconds, there's a 10% chance a magical event will occur! Events last 60 seconds and give you a FREE event mushroom in the Spore Collection (30🍄 + 40✨) plus double rewards or speed boosts!
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <strong style={{ color: '#fbbf24' }}>Speed Boost:</strong> All mushrooms grow 10% faster by default! Stack dewdrops and decor items for even faster growth!
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <strong style={{ color: '#10b981' }}>PLANT Versions (After Primordial Spore):</strong> Unlock PLANT versions of ANY mushroom (order doesn't matter!) for double their cost! Plants are permanent, never stop growing, and auto-harvest every 5 seconds forever!
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <strong style={{ color: '#ef4444' }}>Shovel (1000✨):</strong> After unlocking Primordial Spore, buy the shovel to remove ANY mushroom (even plants!) from your garden!
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <strong style={{ color: '#34d399' }}>Auto-Farmer (🤖 700✨):</strong> Automatically harvest mushrooms as soon as they're ready! Perfect for idle farming!
+          </div>
+          <div>
+            Watch for cute visitors like frogs 🐸, cats 🐱, butterflies 🦋, and snails 🐌 passing through your garden every few minutes! Plus, learn real mushroom facts every 5 minutes!
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(MagicalMushroomFarm));
+  </script>
+</body>
+</html>
